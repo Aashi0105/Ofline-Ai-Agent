@@ -1,0 +1,103 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Length 687 >>
+stream
+BT
+/F1 11 Tf
+54 740 Td
+15 TL
+(KelpWare Island Microgrid Technical Specification - Page 1) Tj
+T* () Tj
+T* (Section 1: Generation and Storage Architecture. The KelpWare Island Microgrid) Tj
+T* (supplies Harborhaven Village \(population 1,450\) with continuous renewable) Tj
+T* (electricity.) Tj
+T* () Tj
+T* (Primary generation combines a 4.2 MW offshore tidal turbine array in the eastern) Tj
+T* (channel with 1.8 MW of distributed rooftop solar photovoltaic panels.) Tj
+T* () Tj
+T* (Energy balancing relies on a central lithium-iron-phosphate \(LFP\) battery bank) Tj
+T* (with 12.5 MWh of usable storage capacity operating at a nominal bus voltage of 800) Tj
+T* (volts DC.) Tj
+T* () Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 649 >>
+stream
+BT
+/F1 11 Tf
+54 740 Td
+15 TL
+(KelpWare Island Microgrid Technical Specification - Page 2) Tj
+T* () Tj
+T* (Section 2: Islanding and Load-Shedding Controls. If the mainland subsea tie cable) Tj
+T* (frequency deviates outside the 49.5 Hz to 50.5 Hz band, automatic islanding) Tj
+T* (triggers within 18 milliseconds.) Tj
+T* () Tj
+T* (When battery state-of-charge falls into Tier-2 conservation mode, municipal water) Tj
+T* (desalination pumps are throttled by 40 percent to extend autonomy.) Tj
+T* () Tj
+T* (The Harborhaven emergency clinic feeders remain assigned to Priority Group Alpha) Tj
+T* (with a guaranteed 72-hour power reserve.) Tj
+T* () Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 648 >>
+stream
+BT
+/F1 11 Tf
+54 740 Td
+15 TL
+(KelpWare Island Microgrid Technical Specification - Page 3) Tj
+T* () Tj
+T* (Section 3: Firmware Governance and Marine Maintenance. Inverter firmware packages) Tj
+T* (are cryptographically signed with Ed25519 keys and may only be staged during the) Tj
+T* (Tuesday 02:00 to 04:00 low-load window.) Tj
+T* () Tj
+T* (Annual commercial diver inspections of the tidal turbine mooring shackles take) Tj
+T* (place every August during slack neap tides.) Tj
+T* () Tj
+T* (Sacrificial zinc corrosion anodes on the submerged turbine housings are replaced) Tj
+T* (whenever their remaining mass falls below 35 percent.) Tj
+T* () Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 8 0 R >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000197 00000 n 
+0000000935 00000 n 
+0000001061 00000 n 
+0000001761 00000 n 
+0000001887 00000 n 
+0000002586 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+2712
+%%EOF

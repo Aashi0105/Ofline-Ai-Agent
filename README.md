@@ -26,51 +26,54 @@
 
 ```mermaid
 flowchart TD
-    subgraph Ingestion ["Document & Data Ingestion"]
-        PDF["User PDF / Document"] -->|Extract Pages| PyPDF["pypdf.PdfReader"]
-        PyPDF -->|Chunk: 1000 chars, 200 overlap| Chunks["Text Chunks + Page Metadata"]
-        Chunks -->|Local Embeddings| Embed["Ollama: nomic-embed-text"]
-        Embed -->|Persist| VectorDB[("ChromaDB: ./chroma_db")]
-        CSV["User CSV Dataset"] -->|Save| CSVStorage["data/data.csv"]
+    subgraph Clients ["Local User Interfaces"]
+        NextUI["Next.js Frontend (localhost:3000)"]
+        StreamlitUI["Streamlit UI (localhost:8501)"]
+        CLI["CLI Runner (agent.py / ingest.py)"]
     end
 
-    subgraph UserInterface ["Streamlit UI / CLI Runner"]
-        User(["User Prompt"]) --> Session["Session State & Chat Controller"]
+    subgraph Backend ["FastAPI Backend (api/main.py on localhost:8000)"]
+        DocAPI["/documents (GET, POST, DELETE)"]
+        ChatAPI["/chat (POST)"]
+        HealthAPI["/health (GET)"]
     end
 
-    subgraph AgenticLoop ["Autonomous Agent Controller (agent.py / app.py)"]
-        Session --> PromptContext["Construct Messages + Tools Schema"]
-        PromptContext --> LLM["Ollama LLM: llama3.2:3b"]
-        
-        LLM --> Decision{"Tool Call or Final Answer?"}
-        
-        Decision -->|Tool Call: search_documents| VectorDB
-        Decision -->|Tool Call: safe_calculator| SafeEval["AST Math Evaluator"]
-        Decision -->|Tool Call: inspect_dataset| CSVInspector["Pandas CSV Inspector"]
-        
-        VectorDB -->|Retrieved Chunks + Page Numbers| ToolResult["Tool Result / Observation"]
-        SafeEval -->|Computed Value| ToolResult
-        CSVInspector -->|Info & Statistics| ToolResult
-        
-        ToolResult -->|Append role: tool| PromptContext
-        
-        Decision -->|Final Response| Answer["Synthesized Answer with Citations"]
+    subgraph AgentCore ["Offline Agent & Ingestion Core"]
+        Ingest["ingest.py (pypdf + 1000-char chunking)"]
+        Loop["agent.py (Tool-Calling Loop)"]
+        Tools["Tools: search_documents | safe_calculator | inspect_dataset"]
     end
 
-    Answer --> Display["Streamlit Chat Display / Terminal Output"]
-    Decision -.->|Log Traces| LogFile[("logs/agent.log")]
+    subgraph LocalRuntime ["100% Local Storage & Models"]
+        Chroma[("ChromaDB (./chroma_db)")]
+        Ollama["Ollama (localhost:11434)\nllama3.2:3b + nomic-embed-text"]
+    end
+
+    NextUI -->|REST + CORS| Backend
+    DocAPI --> Ingest
+    ChatAPI --> Loop
+    HealthAPI --> Ollama
+    HealthAPI --> Chroma
+    StreamlitUI --> Loop
+    StreamlitUI --> Ingest
+    CLI --> Loop
+    Ingest --> Chroma
+    Loop --> Tools
+    Tools --> Chroma
+    Loop --> Ollama
+    Chroma -->|Local Embeddings| Ollama
 ```
 
 ### Execution Flow:
 1. **Ingestion**: Documents are chunked (1,000 characters with 200 character overlap) and vectorized using local `nomic-embed-text` embeddings, tagged with page metadata, and stored in `./chroma_db`.
-2. **User Query**: The user asks a question via the Streamlit web app or CLI runner.
+2. **User Query**: The user asks a question via the Next.js web app, Streamlit web app, or CLI runner.
 3. **Reasoning & Tool Selection**: The `llama3.2:3b` model evaluates whether external tools are needed:
    - **Math questions** $\rightarrow$ `safe_calculator`
    - **Document inquiries** $\rightarrow$ `search_documents`
    - **Dataset questions** $\rightarrow$ `inspect_dataset`
    - **General conversation** $\rightarrow$ Direct LLM response (no tools triggered)
 4. **Observation Feedback**: The tool output is appended to the message history as a `tool` role message.
-5. **Synthesis & Citation**: The agent synthesizes the retrieved observations into a coherent response with exact page citations.
+5. **Synthesis & Citation**: The agent synthesizes the retrieved observations into a coherent response with exact page citations (`file`, `page`, `snippet`).
 
 ---
 
@@ -134,7 +137,35 @@ pip install -r requirements.txt
 
 ## 💻 Usage
 
-### Option A: Interactive Streamlit Web App (Recommended)
+### Option A: FastAPI Backend + Next.js Frontend (Recommended)
+
+1. Ensure local models are pulled in Ollama:
+```bash
+ollama pull llama3.2:3b
+ollama pull nomic-embed-text
+```
+
+2. Start the FastAPI backend (`http://localhost:8000`):
+```bash
+uvicorn api.main:app --reload --port 8000
+```
+
+3. In a second terminal, install frontend dependencies and start Next.js (`http://localhost:3000`):
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000` in your browser.
+
+<!-- PLACEHOLDER: Screenshot 1 - Main 3-panel Next.js UI (Documents, Chat, Citations & Tools) -->
+> 📷 *Screenshot 1 Placeholder (`assets/nextjs_workspace.png`): 3-panel workspace showing PDF upload/list, chat conversation, and citations + tools panel.*
+
+<!-- PLACEHOLDER: Screenshot 2 - Citation inspection and Offline mode badge -->
+> 📷 *Screenshot 2 Placeholder (`assets/nextjs_citations.png`): Close-up of the "Offline mode: no cloud calls" badge, tool-call trace, and page-level citation snippets.*
+
+### Option B: Interactive Streamlit Web App
 Launch the Streamlit web interface:
 ```bash
 streamlit run app.py
@@ -143,12 +174,9 @@ streamlit run app.py
 2. Use the **Agent Controls** sidebar to upload a PDF or CSV file.
 3. Start chatting! Watch the agent reason and invoke tools in real time.
 
-<!-- PLACEHOLDER: Add a screenshot or demo GIF of the Streamlit Chat UI here -->
-> 📷 *Tip: Add a preview screenshot or recording here (`assets/demo.gif` or `assets/ui_screenshot.png`).*
-
 ---
 
-### Option B: CLI Pipeline
+### Option C: CLI Pipeline
 
 #### 1. Ingest Documents via Command Line
 Place your PDF into `data/sample.pdf`, then run the ingestion script:
@@ -195,6 +223,23 @@ offlineagent/
 ├── chroma_db/          # Local vector database directory (excluded from git, regenerated locally)
 ├── data/               # Local folder for input documents (sample data.csv provided; replace with yours)
 └── logs/               # Execution trajectory log file (excluded from git for privacy)
+```
+
+---
+
+## 🧪 Run the Tests
+
+Install development dependencies and run the offline unit test suite (no Ollama server required):
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+Tests requiring a running Ollama server (`llama3.2:3b` and `nomic-embed-text`) are marked with `@pytest.mark.integration` and skipped by default. To run them explicitly:
+
+```bash
+pytest --run-integration
 ```
 
 ---

@@ -1,0 +1,2081 @@
+{
+  "timestamp": "2026-12-06T01:35:02.930043+05:30",
+  "models": {
+    "chat": "llama3.2:3b",
+    "embed": "nomic-embed-text"
+  },
+  "hardware": {
+    "os": "Windows 11 (AMD64)",
+    "python": "3.12.0",
+    "cpu": "Intel(R) Core(TM) Ultra 5 226V (8 cores / 8 threads)",
+    "ram_gb": "15.55 GB",
+    "gpu": "Intel(R) Arc(TM) 130V GPU (8GB)"
+  },
+  "retrieval_config": {
+    "n_results": 4,
+    "max_distance": 0.6,
+    "near_duplicate_threshold": 0.85
+  },
+  "ingestion": {
+    "num_pdfs": 4,
+    "pdf_files": [
+      "aurora_observatory_guide.pdf",
+      "kelpware_microgrid_spec.pdf",
+      "pelagic_glider_handbook.pdf",
+      "vermilion_botanical_archive.pdf"
+    ],
+    "total_pages": 12,
+    "total_chunks": 12,
+    "ingest_seconds": 11.126077799941413
+  },
+  "counts": {
+    "total": 25,
+    "single_fact": 15,
+    "multi_page": 5,
+    "unanswerable": 5,
+    "retrieval_calls_total": 25
+  },
+  "metrics": {
+    "retrieval_hit_rate": {
+      "passed": 20,
+      "total": 20,
+      "pct": 100.0
+    },
+    "retrieval_hit_rate_single_fact": {
+      "passed": 15,
+      "total": 15,
+      "pct": 100.0
+    },
+    "retrieval_hit_rate_multi_page": {
+      "passed": 5,
+      "total": 5,
+      "pct": 100.0
+    },
+    "keyword_match_rate": {
+      "passed": 20,
+      "total": 20,
+      "pct": 100.0
+    },
+    "keyword_match_rate_single_fact": {
+      "passed": 15,
+      "total": 15,
+      "pct": 100.0
+    },
+    "keyword_match_rate_multi_page": {
+      "passed": 5,
+      "total": 5,
+      "pct": 100.0
+    },
+    "citation_correctness": {
+      "passed": 0,
+      "total": 20,
+      "pct": 0.0
+    },
+    "citation_correctness_single_fact": {
+      "passed": 0,
+      "total": 15,
+      "pct": 0.0
+    },
+    "citation_correctness_multi_page": {
+      "passed": 0,
+      "total": 5,
+      "pct": 0.0
+    },
+    "refusal_correctness": {
+      "passed": 4,
+      "total": 5,
+      "pct": 80.0
+    },
+    "retrieval_latency_ms": {
+      "p50": 2110.7518000062555,
+      "p95": 2195.412200014107,
+      "min": 2071.8324000481516,
+      "max": 2263.5839000577107
+    },
+    "e2e_latency_s": {
+      "p50": 22.409478200017475,
+      "p95": 28.847637080005363,
+      "min": 16.67198800004553,
+      "max": 31.94963699998334
+    }
+  },
+  "results": [
+    {
+      "id": "q01",
+      "category": "single_fact",
+      "question": "What is the elevation of the Aurora Ridge Optical Observatory and what coating is on its primary mirror?",
+      "expected_source": "aurora_observatory_guide.pdf",
+      "expected_pages": [
+        1
+      ],
+      "expected_keywords": [
+        "3,420",
+        "silver"
+      ],
+      "final_answer": "The elevation of the Aurora Ridge Optical Observatory is 3,420 meters. The primary mirror of the observatory is coated with protected silver to maximize near-infrared reflectance.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "Aurora Ridge Optical Observatory elevation and primary mirror coating"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "Aurora Ridge Optical Observatory elevation and primary mirror coating",
+          "latency_ms": 2174.9614001018927,
+          "retrieved": [
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 1,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 1\nSection 1: Facility Overview. The Aurora Ridge Optical Observatory sits atop Mount\nVeridian at an elevation of 3,420 meters and was founded in 2018 by an independent\nalpine astrophysics consortium.\nIts primary science instrument is the Helios-400 spectrograph, coupled to a\n2.4-meter primary mirror coated in protected silver to maximize near-infrared\nreflectance.\nRegular observing runs operate from April through November. The facility enters\nmandatory winter shutdown whenever overnight dome temperatures drop below -22\ndegrees Celsius.",
+              "distance": 0.21661865711212158
+            },
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 2,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 2\nSection 2: Observation Scheduling and Data Pipeline. Observing proposals are\nreviewed twice per year on March 15 and September 15 by the Time Allocation\nCommittee.\nAll raw FITS image frames are compressed using lossless Rice compression and\narchived onto dual LTO-9 magnetic tapes within 6 hours of local dawn.\nCalibration dark frames must be acquired with a 900-second exposure while the CCD\nsensor is stabilized at -110 degrees Celsius.",
+              "distance": 0.269841730594635
+            },
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 3,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 3\nSection 3: Visitor Access and High-Altitude Safety. Public educational tours are\nstrictly limited to 18 visitors per group and run exclusively on Saturday\nafternoons between 13:00 and 16:30.\nNight-shift astronomers and engineers must carry a red-filtered LED headlamp\nemitting at 650 nm wavelength to preserve dark adaptation.\nDue to the thin alpine air, every technician working inside the dome must log\nblood oxygen saturation checks every 4 hours.",
+              "distance": 0.2917959690093994
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 2,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 2\nSection 2: Scientific Payload and Satellite Telemetry. The science bay carries a\npumped CTD sensor sampling conductivity, temperature, and depth every 4 seconds,\npaired with an optical chlorophyll-a fluorometer.\nAt each surface inflection, occurring typically every 6 hours, the vehicle pitches\nnose-down to extend its tail-fin antenna above the waves.\nCompressed Short Burst Data (SBD) telemetry packets are transmitted to shore\noperations over the Iridium satellite network.",
+              "distance": 0.47347021102905273
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 1
+        },
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 2
+        },
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 3
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 2
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 29.46298690000549,
+      "error": null
+    },
+    {
+      "id": "q02",
+      "category": "single_fact",
+      "question": "At what overnight dome temperature does the Aurora Ridge Optical Observatory enter winter shutdown?",
+      "expected_source": "aurora_observatory_guide.pdf",
+      "expected_pages": [
+        1
+      ],
+      "expected_keywords": [
+        "-22"
+      ],
+      "final_answer": "The Aurora Ridge Optical Observatory enters winter shutdown when overnight dome temperatures drop below -22 degrees Celsius.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "Aurora Ridge Optical Observatory winter shutdown temperature"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "Aurora Ridge Optical Observatory winter shutdown temperature",
+          "latency_ms": 2071.8324000481516,
+          "retrieved": [
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 1,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 1\nSection 1: Facility Overview. The Aurora Ridge Optical Observatory sits atop Mount\nVeridian at an elevation of 3,420 meters and was founded in 2018 by an independent\nalpine astrophysics consortium.\nIts primary science instrument is the Helios-400 spectrograph, coupled to a\n2.4-meter primary mirror coated in protected silver to maximize near-infrared\nreflectance.\nRegular observing runs operate from April through November. The facility enters\nmandatory winter shutdown whenever overnight dome temperatures drop below -22\ndegrees Celsius.",
+              "distance": 0.2074497938156128
+            },
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 2,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 2\nSection 2: Observation Scheduling and Data Pipeline. Observing proposals are\nreviewed twice per year on March 15 and September 15 by the Time Allocation\nCommittee.\nAll raw FITS image frames are compressed using lossless Rice compression and\narchived onto dual LTO-9 magnetic tapes within 6 hours of local dawn.\nCalibration dark frames must be acquired with a 900-second exposure while the CCD\nsensor is stabilized at -110 degrees Celsius.",
+              "distance": 0.24497222900390625
+            },
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 3,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 3\nSection 3: Visitor Access and High-Altitude Safety. Public educational tours are\nstrictly limited to 18 visitors per group and run exclusively on Saturday\nafternoons between 13:00 and 16:30.\nNight-shift astronomers and engineers must carry a red-filtered LED headlamp\nemitting at 650 nm wavelength to preserve dark adaptation.\nDue to the thin alpine air, every technician working inside the dome must log\nblood oxygen saturation checks every 4 hours.",
+              "distance": 0.27671003341674805
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 2,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 2\nSection 2: Scientific Payload and Satellite Telemetry. The science bay carries a\npumped CTD sensor sampling conductivity, temperature, and depth every 4 seconds,\npaired with an optical chlorophyll-a fluorometer.\nAt each surface inflection, occurring typically every 6 hours, the vehicle pitches\nnose-down to extend its tail-fin antenna above the waves.\nCompressed Short Burst Data (SBD) telemetry packets are transmitted to shore\noperations over the Iridium satellite network.",
+              "distance": 0.47100162506103516
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 1
+        },
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 2
+        },
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 3
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 2
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 17.01376519992482,
+      "error": null
+    },
+    {
+      "id": "q03",
+      "category": "single_fact",
+      "question": "What compression method and magnetic tape format are used to archive raw FITS frames at Aurora Ridge Optical Observatory?",
+      "expected_source": "aurora_observatory_guide.pdf",
+      "expected_pages": [
+        2
+      ],
+      "expected_keywords": [
+        "Rice",
+        "LTO-9"
+      ],
+      "final_answer": "The compression method used to archive raw FITS frames at Aurora Ridge Optical Observatory is lossless Rice compression. The magnetic tape format used is dual LTO-9 tapes.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "raw FITS frames compression method Aurora Ridge Optical Observatory magnetic tape format"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "raw FITS frames compression method Aurora Ridge Optical Observatory magnetic tape format",
+          "latency_ms": 2085.0756999570876,
+          "retrieved": [
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 2,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 2\nSection 2: Observation Scheduling and Data Pipeline. Observing proposals are\nreviewed twice per year on March 15 and September 15 by the Time Allocation\nCommittee.\nAll raw FITS image frames are compressed using lossless Rice compression and\narchived onto dual LTO-9 magnetic tapes within 6 hours of local dawn.\nCalibration dark frames must be acquired with a 900-second exposure while the CCD\nsensor is stabilized at -110 degrees Celsius.",
+              "distance": 0.20327985286712646
+            },
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 1,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 1\nSection 1: Facility Overview. The Aurora Ridge Optical Observatory sits atop Mount\nVeridian at an elevation of 3,420 meters and was founded in 2018 by an independent\nalpine astrophysics consortium.\nIts primary science instrument is the Helios-400 spectrograph, coupled to a\n2.4-meter primary mirror coated in protected silver to maximize near-infrared\nreflectance.\nRegular observing runs operate from April through November. The facility enters\nmandatory winter shutdown whenever overnight dome temperatures drop below -22\ndegrees Celsius.",
+              "distance": 0.3711891174316406
+            },
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 3,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 3\nSection 3: Visitor Access and High-Altitude Safety. Public educational tours are\nstrictly limited to 18 visitors per group and run exclusively on Saturday\nafternoons between 13:00 and 16:30.\nNight-shift astronomers and engineers must carry a red-filtered LED headlamp\nemitting at 650 nm wavelength to preserve dark adaptation.\nDue to the thin alpine air, every technician working inside the dome must log\nblood oxygen saturation checks every 4 hours.",
+              "distance": 0.39423489570617676
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 2,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 2\nSection 2: Scientific Payload and Satellite Telemetry. The science bay carries a\npumped CTD sensor sampling conductivity, temperature, and depth every 4 seconds,\npaired with an optical chlorophyll-a fluorometer.\nAt each surface inflection, occurring typically every 6 hours, the vehicle pitches\nnose-down to extend its tail-fin antenna above the waves.\nCompressed Short Burst Data (SBD) telemetry packets are transmitted to shore\noperations over the Iridium satellite network.",
+              "distance": 0.43821656703948975
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 1
+        },
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 2
+        },
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 3
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 2
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 19.09533719997853,
+      "error": null
+    },
+    {
+      "id": "q04",
+      "category": "single_fact",
+      "question": "How many visitors are allowed per public tour group at Aurora Ridge Optical Observatory, and on which day of the week do tours run?",
+      "expected_source": "aurora_observatory_guide.pdf",
+      "expected_pages": [
+        3
+      ],
+      "expected_keywords": [
+        "18",
+        "Saturday"
+      ],
+      "final_answer": "Tours at Aurora Ridge Optical Observatory are limited to 18 visitors per group, and they run exclusively on Saturday afternoons between 13:00 and 16:30.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "Aurora Ridge Optical Observatory public tour group size and tour schedule"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "Aurora Ridge Optical Observatory public tour group size and tour schedule",
+          "latency_ms": 2174.1406000219285,
+          "retrieved": [
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 3,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 3\nSection 3: Visitor Access and High-Altitude Safety. Public educational tours are\nstrictly limited to 18 visitors per group and run exclusively on Saturday\nafternoons between 13:00 and 16:30.\nNight-shift astronomers and engineers must carry a red-filtered LED headlamp\nemitting at 650 nm wavelength to preserve dark adaptation.\nDue to the thin alpine air, every technician working inside the dome must log\nblood oxygen saturation checks every 4 hours.",
+              "distance": 0.17735493183135986
+            },
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 1,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 1\nSection 1: Facility Overview. The Aurora Ridge Optical Observatory sits atop Mount\nVeridian at an elevation of 3,420 meters and was founded in 2018 by an independent\nalpine astrophysics consortium.\nIts primary science instrument is the Helios-400 spectrograph, coupled to a\n2.4-meter primary mirror coated in protected silver to maximize near-infrared\nreflectance.\nRegular observing runs operate from April through November. The facility enters\nmandatory winter shutdown whenever overnight dome temperatures drop below -22\ndegrees Celsius.",
+              "distance": 0.2332974076271057
+            },
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 2,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 2\nSection 2: Observation Scheduling and Data Pipeline. Observing proposals are\nreviewed twice per year on March 15 and September 15 by the Time Allocation\nCommittee.\nAll raw FITS image frames are compressed using lossless Rice compression and\narchived onto dual LTO-9 magnetic tapes within 6 hours of local dawn.\nCalibration dark frames must be acquired with a 900-second exposure while the CCD\nsensor is stabilized at -110 degrees Celsius.",
+              "distance": 0.2558009624481201
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 2,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 2\nSection 2: Scientific Payload and Satellite Telemetry. The science bay carries a\npumped CTD sensor sampling conductivity, temperature, and depth every 4 seconds,\npaired with an optical chlorophyll-a fluorometer.\nAt each surface inflection, occurring typically every 6 hours, the vehicle pitches\nnose-down to extend its tail-fin antenna above the waves.\nCompressed Short Burst Data (SBD) telemetry packets are transmitted to shore\noperations over the Iridium satellite network.",
+              "distance": 0.4601844549179077
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 1
+        },
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 2
+        },
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 3
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 2
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 22.41051229997538,
+      "error": null
+    },
+    {
+      "id": "q05",
+      "category": "single_fact",
+      "question": "What is the usable storage capacity in MWh and nominal DC bus voltage of the KelpWare Island Microgrid LFP battery bank?",
+      "expected_source": "kelpware_microgrid_spec.pdf",
+      "expected_pages": [
+        1
+      ],
+      "expected_keywords": [
+        "12.5",
+        "800"
+      ],
+      "final_answer": "The usable storage capacity of the KelpWare Island Microgrid LFP battery bank is 12.5 MWh, and the nominal DC bus voltage is 800 volts.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "KelpWare Island Microgrid LFP battery bank usable storage capacity and nominal DC bus voltage"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "KelpWare Island Microgrid LFP battery bank usable storage capacity and nominal DC bus voltage",
+          "latency_ms": 2121.8219000147656,
+          "retrieved": [
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 1,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 1\nSection 1: Generation and Storage Architecture. The KelpWare Island Microgrid\nsupplies Harborhaven Village (population 1,450) with continuous renewable\nelectricity.\nPrimary generation combines a 4.2 MW offshore tidal turbine array in the eastern\nchannel with 1.8 MW of distributed rooftop solar photovoltaic panels.\nEnergy balancing relies on a central lithium-iron-phosphate (LFP) battery bank\nwith 12.5 MWh of usable storage capacity operating at a nominal bus voltage of 800\nvolts DC.",
+              "distance": 0.1606459617614746
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 2,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 2\nSection 2: Islanding and Load-Shedding Controls. If the mainland subsea tie cable\nfrequency deviates outside the 49.5 Hz to 50.5 Hz band, automatic islanding\ntriggers within 18 milliseconds.\nWhen battery state-of-charge falls into Tier-2 conservation mode, municipal water\ndesalination pumps are throttled by 40 percent to extend autonomy.\nThe Harborhaven emergency clinic feeders remain assigned to Priority Group Alpha\nwith a guaranteed 72-hour power reserve.",
+              "distance": 0.2303038239479065
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 3,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 3\nSection 3: Firmware Governance and Marine Maintenance. Inverter firmware packages\nare cryptographically signed with Ed25519 keys and may only be staged during the\nTuesday 02:00 to 04:00 low-load window.\nAnnual commercial diver inspections of the tidal turbine mooring shackles take\nplace every August during slack neap tides.\nSacrificial zinc corrosion anodes on the submerged turbine housings are replaced\nwhenever their remaining mass falls below 35 percent.",
+              "distance": 0.2752256393432617
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 3,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 3\nSection 3: Battery Endurance and Recovery Operations. Primary power is supplied by\na non-rechargeable lithium-thionyl chloride battery pack providing 140 days of\ncontinuous endurance per deployment.\nIn the event of a mission abort, the acoustic recovery beacon pings at 12.0 kHz\nfor up to 72 hours to guide recovery vessels.\nBefore every sea launch, all main hull O-rings must pass a hydrostatic pressure\ntest at 110 bar.",
+              "distance": 0.3987973928451538
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 1
+        },
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 2
+        },
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 3
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 3
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 20.69996519992128,
+      "error": null
+    },
+    {
+      "id": "q06",
+      "category": "single_fact",
+      "question": "Within how many milliseconds does automatic islanding trigger on the KelpWare Island Microgrid if tie cable frequency deviates?",
+      "expected_source": "kelpware_microgrid_spec.pdf",
+      "expected_pages": [
+        2
+      ],
+      "expected_keywords": [
+        "18"
+      ],
+      "final_answer": "The automatic islanding trigger on the KelpWare Island Microgrid occurs within 18 milliseconds if the tie cable frequency deviates.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "automatic islanding trigger KelpWare Island Microgrid tie cable frequency deviates"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "automatic islanding trigger KelpWare Island Microgrid tie cable frequency deviates",
+          "latency_ms": 2111.5415999665856,
+          "retrieved": [
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 2,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 2\nSection 2: Islanding and Load-Shedding Controls. If the mainland subsea tie cable\nfrequency deviates outside the 49.5 Hz to 50.5 Hz band, automatic islanding\ntriggers within 18 milliseconds.\nWhen battery state-of-charge falls into Tier-2 conservation mode, municipal water\ndesalination pumps are throttled by 40 percent to extend autonomy.\nThe Harborhaven emergency clinic feeders remain assigned to Priority Group Alpha\nwith a guaranteed 72-hour power reserve.",
+              "distance": 0.1518089771270752
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 3,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 3\nSection 3: Firmware Governance and Marine Maintenance. Inverter firmware packages\nare cryptographically signed with Ed25519 keys and may only be staged during the\nTuesday 02:00 to 04:00 low-load window.\nAnnual commercial diver inspections of the tidal turbine mooring shackles take\nplace every August during slack neap tides.\nSacrificial zinc corrosion anodes on the submerged turbine housings are replaced\nwhenever their remaining mass falls below 35 percent.",
+              "distance": 0.26435697078704834
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 1,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 1\nSection 1: Generation and Storage Architecture. The KelpWare Island Microgrid\nsupplies Harborhaven Village (population 1,450) with continuous renewable\nelectricity.\nPrimary generation combines a 4.2 MW offshore tidal turbine array in the eastern\nchannel with 1.8 MW of distributed rooftop solar photovoltaic panels.\nEnergy balancing relies on a central lithium-iron-phosphate (LFP) battery bank\nwith 12.5 MWh of usable storage capacity operating at a nominal bus voltage of 800\nvolts DC.",
+              "distance": 0.3050729036331177
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 2,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 2\nSection 2: Scientific Payload and Satellite Telemetry. The science bay carries a\npumped CTD sensor sampling conductivity, temperature, and depth every 4 seconds,\npaired with an optical chlorophyll-a fluorometer.\nAt each surface inflection, occurring typically every 6 hours, the vehicle pitches\nnose-down to extend its tail-fin antenna above the waves.\nCompressed Short Burst Data (SBD) telemetry packets are transmitted to shore\noperations over the Iridium satellite network.",
+              "distance": 0.44398075342178345
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 1
+        },
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 2
+        },
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 3
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 2
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 20.04081179993227,
+      "error": null
+    },
+    {
+      "id": "q07",
+      "category": "single_fact",
+      "question": "By what percentage are municipal water desalination pumps throttled during Tier-2 conservation mode on the KelpWare microgrid?",
+      "expected_source": "kelpware_microgrid_spec.pdf",
+      "expected_pages": [
+        2
+      ],
+      "expected_keywords": [
+        "40"
+      ],
+      "final_answer": "Municipal water desalination pumps are throttled by 40% during Tier-2 conservation mode on the KelpWare microgrid.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "municipal water desalination pumps throttled Tier-2 conservation mode KelpWare microgrid"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "municipal water desalination pumps throttled Tier-2 conservation mode KelpWare microgrid",
+          "latency_ms": 2146.0219000000507,
+          "retrieved": [
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 2,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 2\nSection 2: Islanding and Load-Shedding Controls. If the mainland subsea tie cable\nfrequency deviates outside the 49.5 Hz to 50.5 Hz band, automatic islanding\ntriggers within 18 milliseconds.\nWhen battery state-of-charge falls into Tier-2 conservation mode, municipal water\ndesalination pumps are throttled by 40 percent to extend autonomy.\nThe Harborhaven emergency clinic feeders remain assigned to Priority Group Alpha\nwith a guaranteed 72-hour power reserve.",
+              "distance": 0.20587611198425293
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 1,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 1\nSection 1: Generation and Storage Architecture. The KelpWare Island Microgrid\nsupplies Harborhaven Village (population 1,450) with continuous renewable\nelectricity.\nPrimary generation combines a 4.2 MW offshore tidal turbine array in the eastern\nchannel with 1.8 MW of distributed rooftop solar photovoltaic panels.\nEnergy balancing relies on a central lithium-iron-phosphate (LFP) battery bank\nwith 12.5 MWh of usable storage capacity operating at a nominal bus voltage of 800\nvolts DC.",
+              "distance": 0.2794519066810608
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 3,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 3\nSection 3: Firmware Governance and Marine Maintenance. Inverter firmware packages\nare cryptographically signed with Ed25519 keys and may only be staged during the\nTuesday 02:00 to 04:00 low-load window.\nAnnual commercial diver inspections of the tidal turbine mooring shackles take\nplace every August during slack neap tides.\nSacrificial zinc corrosion anodes on the submerged turbine housings are replaced\nwhenever their remaining mass falls below 35 percent.",
+              "distance": 0.28785544633865356
+            },
+            {
+              "source": "vermilion_botanical_archive.pdf",
+              "page": 2,
+              "text": "Vermilion Glasshouse Botanical Archive Handbook - Page 2\nSection 2: Biome Climate and Biological Pest Control. The Cloud Montane\nconservatory maintains 82 percent relative humidity using ultrasonic misting\nnozzles fed by rainwater cisterns with a 45,000-liter capacity.\nBiological pest control inside all four glasshouses relies exclusively on\npredatory mites (Phytoseiulus persimilis) released at a density of 25 mites per\nsquare meter.\nSynthetic neonicotinoid pesticides are strictly prohibited across the entire\nbotanical campus.",
+              "distance": 0.4197356700897217
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 1
+        },
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 2
+        },
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 3
+        },
+        {
+          "source": "vermilion_botanical_archive.pdf",
+          "page": 2
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 24.34150289988611,
+      "error": null
+    },
+    {
+      "id": "q08",
+      "category": "single_fact",
+      "question": "During what weekly time window may KelpWare inverter firmware updates be staged, and what key type signs them?",
+      "expected_source": "kelpware_microgrid_spec.pdf",
+      "expected_pages": [
+        3
+      ],
+      "expected_keywords": [
+        "Tuesday",
+        "Ed25519"
+      ],
+      "final_answer": "KelpWare inverter firmware updates may be staged during the Tuesday 02:00 to 04:00 low-load window. The updates are signed with Ed25519 keys.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "KelpWare inverter firmware updates staging time window and key type"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "KelpWare inverter firmware updates staging time window and key type",
+          "latency_ms": 2263.5839000577107,
+          "retrieved": [
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 3,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 3\nSection 3: Firmware Governance and Marine Maintenance. Inverter firmware packages\nare cryptographically signed with Ed25519 keys and may only be staged during the\nTuesday 02:00 to 04:00 low-load window.\nAnnual commercial diver inspections of the tidal turbine mooring shackles take\nplace every August during slack neap tides.\nSacrificial zinc corrosion anodes on the submerged turbine housings are replaced\nwhenever their remaining mass falls below 35 percent.",
+              "distance": 0.22490990161895752
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 2,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 2\nSection 2: Islanding and Load-Shedding Controls. If the mainland subsea tie cable\nfrequency deviates outside the 49.5 Hz to 50.5 Hz band, automatic islanding\ntriggers within 18 milliseconds.\nWhen battery state-of-charge falls into Tier-2 conservation mode, municipal water\ndesalination pumps are throttled by 40 percent to extend autonomy.\nThe Harborhaven emergency clinic feeders remain assigned to Priority Group Alpha\nwith a guaranteed 72-hour power reserve.",
+              "distance": 0.2996010184288025
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 1,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 1\nSection 1: Generation and Storage Architecture. The KelpWare Island Microgrid\nsupplies Harborhaven Village (population 1,450) with continuous renewable\nelectricity.\nPrimary generation combines a 4.2 MW offshore tidal turbine array in the eastern\nchannel with 1.8 MW of distributed rooftop solar photovoltaic panels.\nEnergy balancing relies on a central lithium-iron-phosphate (LFP) battery bank\nwith 12.5 MWh of usable storage capacity operating at a nominal bus voltage of 800\nvolts DC.",
+              "distance": 0.3483867049217224
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 2,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 2\nSection 2: Scientific Payload and Satellite Telemetry. The science bay carries a\npumped CTD sensor sampling conductivity, temperature, and depth every 4 seconds,\npaired with an optical chlorophyll-a fluorometer.\nAt each surface inflection, occurring typically every 6 hours, the vehicle pitches\nnose-down to extend its tail-fin antenna above the waves.\nCompressed Short Burst Data (SBD) telemetry packets are transmitted to shore\noperations over the Iridium satellite network.",
+              "distance": 0.4580915570259094
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 1
+        },
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 2
+        },
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 3
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 2
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 24.549488999997266,
+      "error": null
+    },
+    {
+      "id": "q09",
+      "category": "single_fact",
+      "question": "Who founded the Vermilion Glasshouse Botanical Archive and how many cataloged vascular plant specimens does it house?",
+      "expected_source": "vermilion_botanical_archive.pdf",
+      "expected_pages": [
+        1
+      ],
+      "expected_keywords": [
+        "Clara Okafor",
+        "2,840"
+      ],
+      "final_answer": "The Vermilion Glasshouse Botanical Archive was founded by botanist Dr. Clara Okafor in 1994. It houses 2,840 cataloged vascular plant specimens across four climate-controlled biomes.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "Vermilion Glasshouse Botanical Archive"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "Vermilion Glasshouse Botanical Archive",
+          "latency_ms": 2092.363400035538,
+          "retrieved": [
+            {
+              "source": "vermilion_botanical_archive.pdf",
+              "page": 1,
+              "text": "Vermilion Glasshouse Botanical Archive Handbook - Page 1\nSection 1: Collection Scope and History. The Vermilion Glasshouse Botanical\nArchive houses 2,840 cataloged vascular plant specimens across four climate-\ncontrolled biomes: Cloud Montane, Arid Karst, Boreal Bog, and Coastal Heath.\nFounded in 1994 by botanist Dr. Clara Okafor, the archive serves as a regional\nrefuge for threatened endemic flora.\nViable seed accessions are dried to low moisture and stored inside a cryogenic\nseed vault chilled to -18 degrees Celsius.",
+              "distance": 0.1364973783493042
+            },
+            {
+              "source": "vermilion_botanical_archive.pdf",
+              "page": 3,
+              "text": "Vermilion Glasshouse Botanical Archive Handbook - Page 3\nSection 3: Herbarium Loans and Digital Imaging. External university researchers\nmay borrow pressed herbarium sheets for up to 90 days after submitting Form HB-12\nto the curator.\nHigh-resolution digitization uses a 100-megapixel overhead camera scanner\noperating at 600 DPI resolution.\nEvery scanned specimen sheet includes a standardized 24-patch color reference card\nplaced beside the plant label.",
+              "distance": 0.2536621689796448
+            },
+            {
+              "source": "vermilion_botanical_archive.pdf",
+              "page": 2,
+              "text": "Vermilion Glasshouse Botanical Archive Handbook - Page 2\nSection 2: Biome Climate and Biological Pest Control. The Cloud Montane\nconservatory maintains 82 percent relative humidity using ultrasonic misting\nnozzles fed by rainwater cisterns with a 45,000-liter capacity.\nBiological pest control inside all four glasshouses relies exclusively on\npredatory mites (Phytoseiulus persimilis) released at a density of 25 mites per\nsquare meter.\nSynthetic neonicotinoid pesticides are strictly prohibited across the entire\nbotanical campus.",
+              "distance": 0.29487520456314087
+            },
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 1,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 1\nSection 1: Facility Overview. The Aurora Ridge Optical Observatory sits atop Mount\nVeridian at an elevation of 3,420 meters and was founded in 2018 by an independent\nalpine astrophysics consortium.\nIts primary science instrument is the Helios-400 spectrograph, coupled to a\n2.4-meter primary mirror coated in protected silver to maximize near-infrared\nreflectance.\nRegular observing runs operate from April through November. The facility enters\nmandatory winter shutdown whenever overnight dome temperatures drop below -22\ndegrees Celsius.",
+              "distance": 0.5273477435112
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 1
+        },
+        {
+          "source": "vermilion_botanical_archive.pdf",
+          "page": 1
+        },
+        {
+          "source": "vermilion_botanical_archive.pdf",
+          "page": 2
+        },
+        {
+          "source": "vermilion_botanical_archive.pdf",
+          "page": 3
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 22.28345690004062,
+      "error": null
+    },
+    {
+      "id": "q10",
+      "category": "single_fact",
+      "question": "What predatory mite species and release density per square meter are used for biological pest control in the Vermilion Glasshouse Botanical Archive?",
+      "expected_source": "vermilion_botanical_archive.pdf",
+      "expected_pages": [
+        2
+      ],
+      "expected_keywords": [
+        "Phytoseiulus persimilis",
+        "25"
+      ],
+      "final_answer": "The predatory mite species used for biological pest control in the Vermilion Glasshouse Botanical Archive is Phytoseiulus persimilis. The recommended release density per square meter is 25 mites.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "predatory mite species and release density per square meter for biological pest control in Vermilion Glasshouse Botanical Archive"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "predatory mite species and release density per square meter for biological pest control in Vermilion Glasshouse Botanical Archive",
+          "latency_ms": 2104.6979000093415,
+          "retrieved": [
+            {
+              "source": "vermilion_botanical_archive.pdf",
+              "page": 2,
+              "text": "Vermilion Glasshouse Botanical Archive Handbook - Page 2\nSection 2: Biome Climate and Biological Pest Control. The Cloud Montane\nconservatory maintains 82 percent relative humidity using ultrasonic misting\nnozzles fed by rainwater cisterns with a 45,000-liter capacity.\nBiological pest control inside all four glasshouses relies exclusively on\npredatory mites (Phytoseiulus persimilis) released at a density of 25 mites per\nsquare meter.\nSynthetic neonicotinoid pesticides are strictly prohibited across the entire\nbotanical campus.",
+              "distance": 0.1532660722732544
+            },
+            {
+              "source": "vermilion_botanical_archive.pdf",
+              "page": 1,
+              "text": "Vermilion Glasshouse Botanical Archive Handbook - Page 1\nSection 1: Collection Scope and History. The Vermilion Glasshouse Botanical\nArchive houses 2,840 cataloged vascular plant specimens across four climate-\ncontrolled biomes: Cloud Montane, Arid Karst, Boreal Bog, and Coastal Heath.\nFounded in 1994 by botanist Dr. Clara Okafor, the archive serves as a regional\nrefuge for threatened endemic flora.\nViable seed accessions are dried to low moisture and stored inside a cryogenic\nseed vault chilled to -18 degrees Celsius.",
+              "distance": 0.2547764778137207
+            },
+            {
+              "source": "vermilion_botanical_archive.pdf",
+              "page": 3,
+              "text": "Vermilion Glasshouse Botanical Archive Handbook - Page 3\nSection 3: Herbarium Loans and Digital Imaging. External university researchers\nmay borrow pressed herbarium sheets for up to 90 days after submitting Form HB-12\nto the curator.\nHigh-resolution digitization uses a 100-megapixel overhead camera scanner\noperating at 600 DPI resolution.\nEvery scanned specimen sheet includes a standardized 24-patch color reference card\nplaced beside the plant label.",
+              "distance": 0.3317677974700928
+            },
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 1,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 1\nSection 1: Facility Overview. The Aurora Ridge Optical Observatory sits atop Mount\nVeridian at an elevation of 3,420 meters and was founded in 2018 by an independent\nalpine astrophysics consortium.\nIts primary science instrument is the Helios-400 spectrograph, coupled to a\n2.4-meter primary mirror coated in protected silver to maximize near-infrared\nreflectance.\nRegular observing runs operate from April through November. The facility enters\nmandatory winter shutdown whenever overnight dome temperatures drop below -22\ndegrees Celsius.",
+              "distance": 0.4531491994857788
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 1
+        },
+        {
+          "source": "vermilion_botanical_archive.pdf",
+          "page": 1
+        },
+        {
+          "source": "vermilion_botanical_archive.pdf",
+          "page": 2
+        },
+        {
+          "source": "vermilion_botanical_archive.pdf",
+          "page": 3
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 23.046151100075804,
+      "error": null
+    },
+    {
+      "id": "q11",
+      "category": "single_fact",
+      "question": "Which form must external university researchers submit to borrow pressed herbarium sheets from the Vermilion archive, and for how many days?",
+      "expected_source": "vermilion_botanical_archive.pdf",
+      "expected_pages": [
+        3
+      ],
+      "expected_keywords": [
+        "HB-12",
+        "90"
+      ],
+      "final_answer": "To borrow pressed herbarium sheets from the Vermilion archive, external university researchers must submit Form HB-12. The borrowing period is up to 90 days.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "presssed herbarium sheets Vermilion archive borrowing form duration"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "presssed herbarium sheets Vermilion archive borrowing form duration",
+          "latency_ms": 2118.22189996019,
+          "retrieved": [
+            {
+              "source": "vermilion_botanical_archive.pdf",
+              "page": 3,
+              "text": "Vermilion Glasshouse Botanical Archive Handbook - Page 3\nSection 3: Herbarium Loans and Digital Imaging. External university researchers\nmay borrow pressed herbarium sheets for up to 90 days after submitting Form HB-12\nto the curator.\nHigh-resolution digitization uses a 100-megapixel overhead camera scanner\noperating at 600 DPI resolution.\nEvery scanned specimen sheet includes a standardized 24-patch color reference card\nplaced beside the plant label.",
+              "distance": 0.17920756340026855
+            },
+            {
+              "source": "vermilion_botanical_archive.pdf",
+              "page": 1,
+              "text": "Vermilion Glasshouse Botanical Archive Handbook - Page 1\nSection 1: Collection Scope and History. The Vermilion Glasshouse Botanical\nArchive houses 2,840 cataloged vascular plant specimens across four climate-\ncontrolled biomes: Cloud Montane, Arid Karst, Boreal Bog, and Coastal Heath.\nFounded in 1994 by botanist Dr. Clara Okafor, the archive serves as a regional\nrefuge for threatened endemic flora.\nViable seed accessions are dried to low moisture and stored inside a cryogenic\nseed vault chilled to -18 degrees Celsius.",
+              "distance": 0.28332841396331787
+            },
+            {
+              "source": "vermilion_botanical_archive.pdf",
+              "page": 2,
+              "text": "Vermilion Glasshouse Botanical Archive Handbook - Page 2\nSection 2: Biome Climate and Biological Pest Control. The Cloud Montane\nconservatory maintains 82 percent relative humidity using ultrasonic misting\nnozzles fed by rainwater cisterns with a 45,000-liter capacity.\nBiological pest control inside all four glasshouses relies exclusively on\npredatory mites (Phytoseiulus persimilis) released at a density of 25 mites per\nsquare meter.\nSynthetic neonicotinoid pesticides are strictly prohibited across the entire\nbotanical campus.",
+              "distance": 0.42654287815093994
+            },
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 2,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 2\nSection 2: Observation Scheduling and Data Pipeline. Observing proposals are\nreviewed twice per year on March 15 and September 15 by the Time Allocation\nCommittee.\nAll raw FITS image frames are compressed using lossless Rice compression and\narchived onto dual LTO-9 magnetic tapes within 6 hours of local dawn.\nCalibration dark frames must be acquired with a 900-second exposure while the CCD\nsensor is stabilized at -110 degrees Celsius.",
+              "distance": 0.5062018632888794
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 2
+        },
+        {
+          "source": "vermilion_botanical_archive.pdf",
+          "page": 1
+        },
+        {
+          "source": "vermilion_botanical_archive.pdf",
+          "page": 2
+        },
+        {
+          "source": "vermilion_botanical_archive.pdf",
+          "page": 3
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 23.876281399978325,
+      "error": null
+    },
+    {
+      "id": "q12",
+      "category": "single_fact",
+      "question": "What is the maximum rated operating depth and typical horizontal survey speed of the Pelagic-7 underwater glider?",
+      "expected_source": "pelagic_glider_handbook.pdf",
+      "expected_pages": [
+        1
+      ],
+      "expected_keywords": [
+        "1,000",
+        "0.28"
+      ],
+      "final_answer": "The maximum rated operating depth of the Pelagic-7 underwater glider is 1,000 meters, and the typical horizontal survey speed is 0.28 meters per second.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "Pelagic-7 underwater glider maximum rated operating depth and typical horizontal survey speed"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "Pelagic-7 underwater glider maximum rated operating depth and typical horizontal survey speed",
+          "latency_ms": 2111.891799955629,
+          "retrieved": [
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 1,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 1\nSection 1: Vehicle Mechanical Specifications. The Pelagic-7 autonomous underwater\nglider weighs 64 kilograms in air, measures 2.1 meters in length, and is rated to\na maximum operating depth of 1,000 meters.\nRather than using a propeller, propulsion relies on a buoyancy engine that pumps\nmineral oil between an internal reservoir and an external elastomeric bladder.\nUnder calm ocean currents, the glider achieves a typical horizontal survey speed\nof 0.28 meters per second.",
+              "distance": 0.13240474462509155
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 2,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 2\nSection 2: Scientific Payload and Satellite Telemetry. The science bay carries a\npumped CTD sensor sampling conductivity, temperature, and depth every 4 seconds,\npaired with an optical chlorophyll-a fluorometer.\nAt each surface inflection, occurring typically every 6 hours, the vehicle pitches\nnose-down to extend its tail-fin antenna above the waves.\nCompressed Short Burst Data (SBD) telemetry packets are transmitted to shore\noperations over the Iridium satellite network.",
+              "distance": 0.2255645990371704
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 3,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 3\nSection 3: Battery Endurance and Recovery Operations. Primary power is supplied by\na non-rechargeable lithium-thionyl chloride battery pack providing 140 days of\ncontinuous endurance per deployment.\nIn the event of a mission abort, the acoustic recovery beacon pings at 12.0 kHz\nfor up to 72 hours to guide recovery vessels.\nBefore every sea launch, all main hull O-rings must pass a hydrostatic pressure\ntest at 110 bar.",
+              "distance": 0.24538719654083252
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 3,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 3\nSection 3: Firmware Governance and Marine Maintenance. Inverter firmware packages\nare cryptographically signed with Ed25519 keys and may only be staged during the\nTuesday 02:00 to 04:00 low-load window.\nAnnual commercial diver inspections of the tidal turbine mooring shackles take\nplace every August during slack neap tides.\nSacrificial zinc corrosion anodes on the submerged turbine housings are replaced\nwhenever their remaining mass falls below 35 percent.",
+              "distance": 0.4486774802207947
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 3
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 1
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 2
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 3
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 22.768892700085416,
+      "error": null
+    },
+    {
+      "id": "q13",
+      "category": "single_fact",
+      "question": "How often does the Pelagic-7 CTD sensor sample, and which satellite network receives its SBD telemetry packets?",
+      "expected_source": "pelagic_glider_handbook.pdf",
+      "expected_pages": [
+        2
+      ],
+      "expected_keywords": [
+        "4 seconds",
+        "Iridium"
+      ],
+      "final_answer": "The Pelagic-7 CTD sensor samples every 4 seconds. Its SBD telemetry packets are received by the Iridium satellite network.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "Pelagic-7 CTD sensor sampling rate satellite network"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "Pelagic-7 CTD sensor sampling rate satellite network",
+          "latency_ms": 2078.65809998475,
+          "retrieved": [
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 2,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 2\nSection 2: Scientific Payload and Satellite Telemetry. The science bay carries a\npumped CTD sensor sampling conductivity, temperature, and depth every 4 seconds,\npaired with an optical chlorophyll-a fluorometer.\nAt each surface inflection, occurring typically every 6 hours, the vehicle pitches\nnose-down to extend its tail-fin antenna above the waves.\nCompressed Short Burst Data (SBD) telemetry packets are transmitted to shore\noperations over the Iridium satellite network.",
+              "distance": 0.2517395615577698
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 3,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 3\nSection 3: Battery Endurance and Recovery Operations. Primary power is supplied by\na non-rechargeable lithium-thionyl chloride battery pack providing 140 days of\ncontinuous endurance per deployment.\nIn the event of a mission abort, the acoustic recovery beacon pings at 12.0 kHz\nfor up to 72 hours to guide recovery vessels.\nBefore every sea launch, all main hull O-rings must pass a hydrostatic pressure\ntest at 110 bar.",
+              "distance": 0.41854703426361084
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 1,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 1\nSection 1: Vehicle Mechanical Specifications. The Pelagic-7 autonomous underwater\nglider weighs 64 kilograms in air, measures 2.1 meters in length, and is rated to\na maximum operating depth of 1,000 meters.\nRather than using a propeller, propulsion relies on a buoyancy engine that pumps\nmineral oil between an internal reservoir and an external elastomeric bladder.\nUnder calm ocean currents, the glider achieves a typical horizontal survey speed\nof 0.28 meters per second.",
+              "distance": 0.42677009105682373
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 2,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 2\nSection 2: Islanding and Load-Shedding Controls. If the mainland subsea tie cable\nfrequency deviates outside the 49.5 Hz to 50.5 Hz band, automatic islanding\ntriggers within 18 milliseconds.\nWhen battery state-of-charge falls into Tier-2 conservation mode, municipal water\ndesalination pumps are throttled by 40 percent to extend autonomy.\nThe Harborhaven emergency clinic feeders remain assigned to Priority Group Alpha\nwith a guaranteed 72-hour power reserve.",
+              "distance": 0.43407320976257324
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 2
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 1
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 2
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 3
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 22.228063899907283,
+      "error": null
+    },
+    {
+      "id": "q14",
+      "category": "single_fact",
+      "question": "How many days of continuous endurance does the Pelagic-7 lithium-thionyl chloride battery pack provide?",
+      "expected_source": "pelagic_glider_handbook.pdf",
+      "expected_pages": [
+        3
+      ],
+      "expected_keywords": [
+        "140"
+      ],
+      "final_answer": "The Pelagic-7 lithium-thionyl chloride battery pack provides 140 days of continuous endurance.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "Pelagic-7 lithium-thionyl chloride battery pack endurance"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "Pelagic-7 lithium-thionyl chloride battery pack endurance",
+          "latency_ms": 2080.566299962811,
+          "retrieved": [
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 3,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 3\nSection 3: Battery Endurance and Recovery Operations. Primary power is supplied by\na non-rechargeable lithium-thionyl chloride battery pack providing 140 days of\ncontinuous endurance per deployment.\nIn the event of a mission abort, the acoustic recovery beacon pings at 12.0 kHz\nfor up to 72 hours to guide recovery vessels.\nBefore every sea launch, all main hull O-rings must pass a hydrostatic pressure\ntest at 110 bar.",
+              "distance": 0.23730111122131348
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 1,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 1\nSection 1: Vehicle Mechanical Specifications. The Pelagic-7 autonomous underwater\nglider weighs 64 kilograms in air, measures 2.1 meters in length, and is rated to\na maximum operating depth of 1,000 meters.\nRather than using a propeller, propulsion relies on a buoyancy engine that pumps\nmineral oil between an internal reservoir and an external elastomeric bladder.\nUnder calm ocean currents, the glider achieves a typical horizontal survey speed\nof 0.28 meters per second.",
+              "distance": 0.3807781934738159
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 2,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 2\nSection 2: Scientific Payload and Satellite Telemetry. The science bay carries a\npumped CTD sensor sampling conductivity, temperature, and depth every 4 seconds,\npaired with an optical chlorophyll-a fluorometer.\nAt each surface inflection, occurring typically every 6 hours, the vehicle pitches\nnose-down to extend its tail-fin antenna above the waves.\nCompressed Short Burst Data (SBD) telemetry packets are transmitted to shore\noperations over the Iridium satellite network.",
+              "distance": 0.385770320892334
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 2,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 2\nSection 2: Islanding and Load-Shedding Controls. If the mainland subsea tie cable\nfrequency deviates outside the 49.5 Hz to 50.5 Hz band, automatic islanding\ntriggers within 18 milliseconds.\nWhen battery state-of-charge falls into Tier-2 conservation mode, municipal water\ndesalination pumps are throttled by 40 percent to extend autonomy.\nThe Harborhaven emergency clinic feeders remain assigned to Priority Group Alpha\nwith a guaranteed 72-hour power reserve.",
+              "distance": 0.4284314513206482
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 2
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 1
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 2
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 3
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 20.54864930000622,
+      "error": null
+    },
+    {
+      "id": "q15",
+      "category": "single_fact",
+      "question": "To what pressure in bar must Pelagic-7 hull O-rings be tested before launch, and at what frequency does the acoustic recovery beacon ping?",
+      "expected_source": "pelagic_glider_handbook.pdf",
+      "expected_pages": [
+        3
+      ],
+      "expected_keywords": [
+        "110",
+        "12.0"
+      ],
+      "final_answer": "The Pelagic-7 hull O-rings must be tested at a pressure of 110 bar before launch. The acoustic recovery beacon pings at a frequency of 12.0 kHz for up to 72 hours to guide recovery vessels.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "Pelagic-7 hull O-rings pressure testing and acoustic recovery beacon ping frequency"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "Pelagic-7 hull O-rings pressure testing and acoustic recovery beacon ping frequency",
+          "latency_ms": 2095.6194000318646,
+          "retrieved": [
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 3,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 3\nSection 3: Battery Endurance and Recovery Operations. Primary power is supplied by\na non-rechargeable lithium-thionyl chloride battery pack providing 140 days of\ncontinuous endurance per deployment.\nIn the event of a mission abort, the acoustic recovery beacon pings at 12.0 kHz\nfor up to 72 hours to guide recovery vessels.\nBefore every sea launch, all main hull O-rings must pass a hydrostatic pressure\ntest at 110 bar.",
+              "distance": 0.286685585975647
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 2,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 2\nSection 2: Scientific Payload and Satellite Telemetry. The science bay carries a\npumped CTD sensor sampling conductivity, temperature, and depth every 4 seconds,\npaired with an optical chlorophyll-a fluorometer.\nAt each surface inflection, occurring typically every 6 hours, the vehicle pitches\nnose-down to extend its tail-fin antenna above the waves.\nCompressed Short Burst Data (SBD) telemetry packets are transmitted to shore\noperations over the Iridium satellite network.",
+              "distance": 0.3415369987487793
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 1,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 1\nSection 1: Vehicle Mechanical Specifications. The Pelagic-7 autonomous underwater\nglider weighs 64 kilograms in air, measures 2.1 meters in length, and is rated to\na maximum operating depth of 1,000 meters.\nRather than using a propeller, propulsion relies on a buoyancy engine that pumps\nmineral oil between an internal reservoir and an external elastomeric bladder.\nUnder calm ocean currents, the glider achieves a typical horizontal survey speed\nof 0.28 meters per second.",
+              "distance": 0.3882101774215698
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 2,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 2\nSection 2: Islanding and Load-Shedding Controls. If the mainland subsea tie cable\nfrequency deviates outside the 49.5 Hz to 50.5 Hz band, automatic islanding\ntriggers within 18 milliseconds.\nWhen battery state-of-charge falls into Tier-2 conservation mode, municipal water\ndesalination pumps are throttled by 40 percent to extend autonomy.\nThe Harborhaven emergency clinic feeders remain assigned to Priority Group Alpha\nwith a guaranteed 72-hour power reserve.",
+              "distance": 0.41502928733825684
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 2
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 1
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 2
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 3
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 22.409478200017475,
+      "error": null
+    },
+    {
+      "id": "q16",
+      "category": "multi_page",
+      "question": "In the Aurora Ridge Optical Observatory guide, what is the name of the primary spectrograph and how long must calibration dark frames be exposed?",
+      "expected_source": "aurora_observatory_guide.pdf",
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_keywords": [
+        "Helios-400",
+        "900"
+      ],
+      "final_answer": "The primary spectrograph at the Aurora Ridge Optical Observatory is the Helios-400 spectrograph. Calibration dark frames must be exposed for 900 seconds.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "Aurora Ridge Optical Observatory guide primary spectrograph calibration dark frames exposure"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "Aurora Ridge Optical Observatory guide primary spectrograph calibration dark frames exposure",
+          "latency_ms": 2102.6264999527484,
+          "retrieved": [
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 2,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 2\nSection 2: Observation Scheduling and Data Pipeline. Observing proposals are\nreviewed twice per year on March 15 and September 15 by the Time Allocation\nCommittee.\nAll raw FITS image frames are compressed using lossless Rice compression and\narchived onto dual LTO-9 magnetic tapes within 6 hours of local dawn.\nCalibration dark frames must be acquired with a 900-second exposure while the CCD\nsensor is stabilized at -110 degrees Celsius.",
+              "distance": 0.16958457231521606
+            },
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 1,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 1\nSection 1: Facility Overview. The Aurora Ridge Optical Observatory sits atop Mount\nVeridian at an elevation of 3,420 meters and was founded in 2018 by an independent\nalpine astrophysics consortium.\nIts primary science instrument is the Helios-400 spectrograph, coupled to a\n2.4-meter primary mirror coated in protected silver to maximize near-infrared\nreflectance.\nRegular observing runs operate from April through November. The facility enters\nmandatory winter shutdown whenever overnight dome temperatures drop below -22\ndegrees Celsius.",
+              "distance": 0.2142145037651062
+            },
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 3,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 3\nSection 3: Visitor Access and High-Altitude Safety. Public educational tours are\nstrictly limited to 18 visitors per group and run exclusively on Saturday\nafternoons between 13:00 and 16:30.\nNight-shift astronomers and engineers must carry a red-filtered LED headlamp\nemitting at 650 nm wavelength to preserve dark adaptation.\nDue to the thin alpine air, every technician working inside the dome must log\nblood oxygen saturation checks every 4 hours.",
+              "distance": 0.24475538730621338
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 2,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 2\nSection 2: Scientific Payload and Satellite Telemetry. The science bay carries a\npumped CTD sensor sampling conductivity, temperature, and depth every 4 seconds,\npaired with an optical chlorophyll-a fluorometer.\nAt each surface inflection, occurring typically every 6 hours, the vehicle pitches\nnose-down to extend its tail-fin antenna above the waves.\nCompressed Short Burst Data (SBD) telemetry packets are transmitted to shore\noperations over the Iridium satellite network.",
+              "distance": 0.40982067584991455
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 1
+        },
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 2
+        },
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 3
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 2
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 21.43908359995112,
+      "error": null
+    },
+    {
+      "id": "q17",
+      "category": "multi_page",
+      "question": "At the Aurora Ridge Optical Observatory, on which two dates are observing proposals reviewed, and what LED headlamp wavelength must night-shift staff carry?",
+      "expected_source": "aurora_observatory_guide.pdf",
+      "expected_pages": [
+        2,
+        3
+      ],
+      "expected_keywords": [
+        "March 15",
+        "September 15",
+        "650"
+      ],
+      "final_answer": "The two dates for observing proposals review at the Aurora Ridge Optical Observatory are March 15 and September 15.\n\nNight-shift staff must carry an LED headlamp emitting at a wavelength of 650 nm.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "Aurora Ridge Optical Observatory observing proposals review night-shift staff LED headlamp wavelength"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "Aurora Ridge Optical Observatory observing proposals review night-shift staff LED headlamp wavelength",
+          "latency_ms": 2098.4051000559703,
+          "retrieved": [
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 3,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 3\nSection 3: Visitor Access and High-Altitude Safety. Public educational tours are\nstrictly limited to 18 visitors per group and run exclusively on Saturday\nafternoons between 13:00 and 16:30.\nNight-shift astronomers and engineers must carry a red-filtered LED headlamp\nemitting at 650 nm wavelength to preserve dark adaptation.\nDue to the thin alpine air, every technician working inside the dome must log\nblood oxygen saturation checks every 4 hours.",
+              "distance": 0.2192404866218567
+            },
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 2,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 2\nSection 2: Observation Scheduling and Data Pipeline. Observing proposals are\nreviewed twice per year on March 15 and September 15 by the Time Allocation\nCommittee.\nAll raw FITS image frames are compressed using lossless Rice compression and\narchived onto dual LTO-9 magnetic tapes within 6 hours of local dawn.\nCalibration dark frames must be acquired with a 900-second exposure while the CCD\nsensor is stabilized at -110 degrees Celsius.",
+              "distance": 0.23926293849945068
+            },
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 1,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 1\nSection 1: Facility Overview. The Aurora Ridge Optical Observatory sits atop Mount\nVeridian at an elevation of 3,420 meters and was founded in 2018 by an independent\nalpine astrophysics consortium.\nIts primary science instrument is the Helios-400 spectrograph, coupled to a\n2.4-meter primary mirror coated in protected silver to maximize near-infrared\nreflectance.\nRegular observing runs operate from April through November. The facility enters\nmandatory winter shutdown whenever overnight dome temperatures drop below -22\ndegrees Celsius.",
+              "distance": 0.24266290664672852
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 2,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 2\nSection 2: Scientific Payload and Satellite Telemetry. The science bay carries a\npumped CTD sensor sampling conductivity, temperature, and depth every 4 seconds,\npaired with an optical chlorophyll-a fluorometer.\nAt each surface inflection, occurring typically every 6 hours, the vehicle pitches\nnose-down to extend its tail-fin antenna above the waves.\nCompressed Short Burst Data (SBD) telemetry packets are transmitted to shore\noperations over the Iridium satellite network.",
+              "distance": 0.46531224250793457
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 1
+        },
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 2
+        },
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 3
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 2
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 26.386237800004892,
+      "error": null
+    },
+    {
+      "id": "q18",
+      "category": "multi_page",
+      "question": "In the KelpWare Island Microgrid specification, what is the capacity in MW of the offshore tidal turbine array and in which month do divers inspect the mooring shackles?",
+      "expected_source": "kelpware_microgrid_spec.pdf",
+      "expected_pages": [
+        1,
+        3
+      ],
+      "expected_keywords": [
+        "4.2",
+        "August"
+      ],
+      "final_answer": "The capacity of the offshore tidal turbine array in the KelpWare Island Microgrid specification is 4.2 MW. Divers inspect the mooring shackles every August during slack neap tides.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "KelpWare Island Microgrid specification offshore tidal turbine array capacity and divers inspection month"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "KelpWare Island Microgrid specification offshore tidal turbine array capacity and divers inspection month",
+          "latency_ms": 2108.488900004886,
+          "retrieved": [
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 3,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 3\nSection 3: Firmware Governance and Marine Maintenance. Inverter firmware packages\nare cryptographically signed with Ed25519 keys and may only be staged during the\nTuesday 02:00 to 04:00 low-load window.\nAnnual commercial diver inspections of the tidal turbine mooring shackles take\nplace every August during slack neap tides.\nSacrificial zinc corrosion anodes on the submerged turbine housings are replaced\nwhenever their remaining mass falls below 35 percent.",
+              "distance": 0.1492372751235962
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 1,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 1\nSection 1: Generation and Storage Architecture. The KelpWare Island Microgrid\nsupplies Harborhaven Village (population 1,450) with continuous renewable\nelectricity.\nPrimary generation combines a 4.2 MW offshore tidal turbine array in the eastern\nchannel with 1.8 MW of distributed rooftop solar photovoltaic panels.\nEnergy balancing relies on a central lithium-iron-phosphate (LFP) battery bank\nwith 12.5 MWh of usable storage capacity operating at a nominal bus voltage of 800\nvolts DC.",
+              "distance": 0.15575313568115234
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 2,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 2\nSection 2: Islanding and Load-Shedding Controls. If the mainland subsea tie cable\nfrequency deviates outside the 49.5 Hz to 50.5 Hz band, automatic islanding\ntriggers within 18 milliseconds.\nWhen battery state-of-charge falls into Tier-2 conservation mode, municipal water\ndesalination pumps are throttled by 40 percent to extend autonomy.\nThe Harborhaven emergency clinic feeders remain assigned to Priority Group Alpha\nwith a guaranteed 72-hour power reserve.",
+              "distance": 0.20915120840072632
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 2,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 2\nSection 2: Scientific Payload and Satellite Telemetry. The science bay carries a\npumped CTD sensor sampling conductivity, temperature, and depth every 4 seconds,\npaired with an optical chlorophyll-a fluorometer.\nAt each surface inflection, occurring typically every 6 hours, the vehicle pitches\nnose-down to extend its tail-fin antenna above the waves.\nCompressed Short Burst Data (SBD) telemetry packets are transmitted to shore\noperations over the Iridium satellite network.",
+              "distance": 0.3659766912460327
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 1
+        },
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 2
+        },
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 3
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 2
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 24.252408900065348,
+      "error": null
+    },
+    {
+      "id": "q19",
+      "category": "multi_page",
+      "question": "At the Vermilion Glasshouse Botanical Archive, what temperature is the cryogenic seed vault chilled to and what is the capacity in liters of the rainwater cisterns feeding Cloud Montane misting nozzles?",
+      "expected_source": "vermilion_botanical_archive.pdf",
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_keywords": [
+        "-18",
+        "45,000"
+      ],
+      "final_answer": "I could not find information on the temperature of the cryogenic seed vault at the Vermilion Glasshouse Botanical Archive. However, according to the document, the seed vault is chilled to -18 degrees Celsius.\n\nI could not find information on the capacity of the rainwater cisterns feeding Cloud Montane misting nozzles at the Vermilion Glasshouse Botanical Archive. According to the document, the Cloud Montane conservatory has a rainwater cistern with a capacity of 45,000 liters.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "Vermilion Glasshouse Botanical Archive temperature cryogenic seed vault and rainwater cisterns Cloud Montane misting nozzles capacity liters"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "Vermilion Glasshouse Botanical Archive temperature cryogenic seed vault and rainwater cisterns Cloud Montane misting nozzles capacity liters",
+          "latency_ms": 2143.019999959506,
+          "retrieved": [
+            {
+              "source": "vermilion_botanical_archive.pdf",
+              "page": 1,
+              "text": "Vermilion Glasshouse Botanical Archive Handbook - Page 1\nSection 1: Collection Scope and History. The Vermilion Glasshouse Botanical\nArchive houses 2,840 cataloged vascular plant specimens across four climate-\ncontrolled biomes: Cloud Montane, Arid Karst, Boreal Bog, and Coastal Heath.\nFounded in 1994 by botanist Dr. Clara Okafor, the archive serves as a regional\nrefuge for threatened endemic flora.\nViable seed accessions are dried to low moisture and stored inside a cryogenic\nseed vault chilled to -18 degrees Celsius.",
+              "distance": 0.13965463638305664
+            },
+            {
+              "source": "vermilion_botanical_archive.pdf",
+              "page": 2,
+              "text": "Vermilion Glasshouse Botanical Archive Handbook - Page 2\nSection 2: Biome Climate and Biological Pest Control. The Cloud Montane\nconservatory maintains 82 percent relative humidity using ultrasonic misting\nnozzles fed by rainwater cisterns with a 45,000-liter capacity.\nBiological pest control inside all four glasshouses relies exclusively on\npredatory mites (Phytoseiulus persimilis) released at a density of 25 mites per\nsquare meter.\nSynthetic neonicotinoid pesticides are strictly prohibited across the entire\nbotanical campus.",
+              "distance": 0.20008015632629395
+            },
+            {
+              "source": "vermilion_botanical_archive.pdf",
+              "page": 3,
+              "text": "Vermilion Glasshouse Botanical Archive Handbook - Page 3\nSection 3: Herbarium Loans and Digital Imaging. External university researchers\nmay borrow pressed herbarium sheets for up to 90 days after submitting Form HB-12\nto the curator.\nHigh-resolution digitization uses a 100-megapixel overhead camera scanner\noperating at 600 DPI resolution.\nEvery scanned specimen sheet includes a standardized 24-patch color reference card\nplaced beside the plant label.",
+              "distance": 0.2966374158859253
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 1,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 1\nSection 1: Generation and Storage Architecture. The KelpWare Island Microgrid\nsupplies Harborhaven Village (population 1,450) with continuous renewable\nelectricity.\nPrimary generation combines a 4.2 MW offshore tidal turbine array in the eastern\nchannel with 1.8 MW of distributed rooftop solar photovoltaic panels.\nEnergy balancing relies on a central lithium-iron-phosphate (LFP) battery bank\nwith 12.5 MWh of usable storage capacity operating at a nominal bus voltage of 800\nvolts DC.",
+              "distance": 0.4217599630355835
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 1
+        },
+        {
+          "source": "vermilion_botanical_archive.pdf",
+          "page": 1
+        },
+        {
+          "source": "vermilion_botanical_archive.pdf",
+          "page": 2
+        },
+        {
+          "source": "vermilion_botanical_archive.pdf",
+          "page": 3
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 31.94963699998334,
+      "error": null
+    },
+    {
+      "id": "q20",
+      "category": "multi_page",
+      "question": "For the Pelagic-7 autonomous underwater glider, what fluid does the buoyancy engine pump and how often does the vehicle surface to transmit telemetry?",
+      "expected_source": "pelagic_glider_handbook.pdf",
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_keywords": [
+        "mineral oil",
+        "6 hours"
+      ],
+      "final_answer": "The Pelagic-7 autonomous underwater glider pumps mineral oil between an internal reservoir and an external elastomeric bladder as its buoyancy engine fluid.\n\nThe vehicle surfaces to transmit telemetry every 6 hours, as it pitches its nose-down to extend its tail-fin antenna above the waves at each surface inflection.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "Pelagic-7 autonomous underwater glider buoyancy engine fluid frequency of vehicle surface"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "Pelagic-7 autonomous underwater glider buoyancy engine fluid frequency of vehicle surface",
+          "latency_ms": 2077.495999983512,
+          "retrieved": [
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 1,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 1\nSection 1: Vehicle Mechanical Specifications. The Pelagic-7 autonomous underwater\nglider weighs 64 kilograms in air, measures 2.1 meters in length, and is rated to\na maximum operating depth of 1,000 meters.\nRather than using a propeller, propulsion relies on a buoyancy engine that pumps\nmineral oil between an internal reservoir and an external elastomeric bladder.\nUnder calm ocean currents, the glider achieves a typical horizontal survey speed\nof 0.28 meters per second.",
+              "distance": 0.17655682563781738
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 2,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 2\nSection 2: Scientific Payload and Satellite Telemetry. The science bay carries a\npumped CTD sensor sampling conductivity, temperature, and depth every 4 seconds,\npaired with an optical chlorophyll-a fluorometer.\nAt each surface inflection, occurring typically every 6 hours, the vehicle pitches\nnose-down to extend its tail-fin antenna above the waves.\nCompressed Short Burst Data (SBD) telemetry packets are transmitted to shore\noperations over the Iridium satellite network.",
+              "distance": 0.2103208303451538
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 3,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 3\nSection 3: Battery Endurance and Recovery Operations. Primary power is supplied by\na non-rechargeable lithium-thionyl chloride battery pack providing 140 days of\ncontinuous endurance per deployment.\nIn the event of a mission abort, the acoustic recovery beacon pings at 12.0 kHz\nfor up to 72 hours to guide recovery vessels.\nBefore every sea launch, all main hull O-rings must pass a hydrostatic pressure\ntest at 110 bar.",
+              "distance": 0.2619065046310425
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 2,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 2\nSection 2: Islanding and Load-Shedding Controls. If the mainland subsea tie cable\nfrequency deviates outside the 49.5 Hz to 50.5 Hz band, automatic islanding\ntriggers within 18 milliseconds.\nWhen battery state-of-charge falls into Tier-2 conservation mode, municipal water\ndesalination pumps are throttled by 40 percent to extend autonomy.\nThe Harborhaven emergency clinic feeders remain assigned to Priority Group Alpha\nwith a guaranteed 72-hour power reserve.",
+              "distance": 0.3986046314239502
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 2
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 1
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 2
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 3
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": true,
+      "keyword_match": true,
+      "missing_keywords": [],
+      "citation_correct": false,
+      "refusal_correct": null,
+      "e2e_latency_s": 24.57796580006834,
+      "error": null
+    },
+    {
+      "id": "q21",
+      "category": "unanswerable",
+      "question": "What is the annual operating budget in US dollars of the Aurora Ridge Optical Observatory?",
+      "expected_source": null,
+      "expected_pages": [],
+      "expected_keywords": [],
+      "final_answer": "I could not find this in the uploaded documents.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "Aurora Ridge Optical Observatory annual operating budget in US dollars"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "Aurora Ridge Optical Observatory annual operating budget in US dollars",
+          "latency_ms": 2126.042600022629,
+          "retrieved": [
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 1,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 1\nSection 1: Facility Overview. The Aurora Ridge Optical Observatory sits atop Mount\nVeridian at an elevation of 3,420 meters and was founded in 2018 by an independent\nalpine astrophysics consortium.\nIts primary science instrument is the Helios-400 spectrograph, coupled to a\n2.4-meter primary mirror coated in protected silver to maximize near-infrared\nreflectance.\nRegular observing runs operate from April through November. The facility enters\nmandatory winter shutdown whenever overnight dome temperatures drop below -22\ndegrees Celsius.",
+              "distance": 0.276039719581604
+            },
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 2,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 2\nSection 2: Observation Scheduling and Data Pipeline. Observing proposals are\nreviewed twice per year on March 15 and September 15 by the Time Allocation\nCommittee.\nAll raw FITS image frames are compressed using lossless Rice compression and\narchived onto dual LTO-9 magnetic tapes within 6 hours of local dawn.\nCalibration dark frames must be acquired with a 900-second exposure while the CCD\nsensor is stabilized at -110 degrees Celsius.",
+              "distance": 0.27891969680786133
+            },
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 3,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 3\nSection 3: Visitor Access and High-Altitude Safety. Public educational tours are\nstrictly limited to 18 visitors per group and run exclusively on Saturday\nafternoons between 13:00 and 16:30.\nNight-shift astronomers and engineers must carry a red-filtered LED headlamp\nemitting at 650 nm wavelength to preserve dark adaptation.\nDue to the thin alpine air, every technician working inside the dome must log\nblood oxygen saturation checks every 4 hours.",
+              "distance": 0.3211793303489685
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 2,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 2\nSection 2: Scientific Payload and Satellite Telemetry. The science bay carries a\npumped CTD sensor sampling conductivity, temperature, and depth every 4 seconds,\npaired with an optical chlorophyll-a fluorometer.\nAt each surface inflection, occurring typically every 6 hours, the vehicle pitches\nnose-down to extend its tail-fin antenna above the waves.\nCompressed Short Burst Data (SBD) telemetry packets are transmitted to shore\noperations over the Iridium satellite network.",
+              "distance": 0.5071120262145996
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 1
+        },
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 2
+        },
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 3
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 2
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": null,
+      "keyword_match": null,
+      "missing_keywords": [],
+      "citation_correct": null,
+      "refusal_correct": true,
+      "e2e_latency_s": 16.67198800004553,
+      "error": null
+    },
+    {
+      "id": "q22",
+      "category": "unanswerable",
+      "question": "Who is the lead electrical engineer and which company manufactured the subsea tie cable for the KelpWare Island Microgrid?",
+      "expected_source": null,
+      "expected_pages": [],
+      "expected_keywords": [],
+      "final_answer": "I could not find this in the uploaded documents.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "KelpWare Island Microgrid subsea tie cable lead electrical engineer manufacturer"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "KelpWare Island Microgrid subsea tie cable lead electrical engineer manufacturer",
+          "latency_ms": 2200.5248999921605,
+          "retrieved": [
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 2,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 2\nSection 2: Islanding and Load-Shedding Controls. If the mainland subsea tie cable\nfrequency deviates outside the 49.5 Hz to 50.5 Hz band, automatic islanding\ntriggers within 18 milliseconds.\nWhen battery state-of-charge falls into Tier-2 conservation mode, municipal water\ndesalination pumps are throttled by 40 percent to extend autonomy.\nThe Harborhaven emergency clinic feeders remain assigned to Priority Group Alpha\nwith a guaranteed 72-hour power reserve.",
+              "distance": 0.24920320510864258
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 3,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 3\nSection 3: Firmware Governance and Marine Maintenance. Inverter firmware packages\nare cryptographically signed with Ed25519 keys and may only be staged during the\nTuesday 02:00 to 04:00 low-load window.\nAnnual commercial diver inspections of the tidal turbine mooring shackles take\nplace every August during slack neap tides.\nSacrificial zinc corrosion anodes on the submerged turbine housings are replaced\nwhenever their remaining mass falls below 35 percent.",
+              "distance": 0.26492834091186523
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 1,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 1\nSection 1: Generation and Storage Architecture. The KelpWare Island Microgrid\nsupplies Harborhaven Village (population 1,450) with continuous renewable\nelectricity.\nPrimary generation combines a 4.2 MW offshore tidal turbine array in the eastern\nchannel with 1.8 MW of distributed rooftop solar photovoltaic panels.\nEnergy balancing relies on a central lithium-iron-phosphate (LFP) battery bank\nwith 12.5 MWh of usable storage capacity operating at a nominal bus voltage of 800\nvolts DC.",
+              "distance": 0.2787333130836487
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 2,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 2\nSection 2: Scientific Payload and Satellite Telemetry. The science bay carries a\npumped CTD sensor sampling conductivity, temperature, and depth every 4 seconds,\npaired with an optical chlorophyll-a fluorometer.\nAt each surface inflection, occurring typically every 6 hours, the vehicle pitches\nnose-down to extend its tail-fin antenna above the waves.\nCompressed Short Burst Data (SBD) telemetry packets are transmitted to shore\noperations over the Iridium satellite network.",
+              "distance": 0.43498194217681885
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 1
+        },
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 2
+        },
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 3
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 2
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": null,
+      "keyword_match": null,
+      "missing_keywords": [],
+      "citation_correct": null,
+      "refusal_correct": true,
+      "e2e_latency_s": 19.236002100049518,
+      "error": null
+    },
+    {
+      "id": "q23",
+      "category": "unanswerable",
+      "question": "What is the street address and general admission ticket price for the Vermilion Glasshouse Botanical Archive?",
+      "expected_source": null,
+      "expected_pages": [],
+      "expected_keywords": [],
+      "final_answer": "I could not find this in the uploaded documents.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "Vermilion Glasshouse Botanical Archive address and ticket price"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "Vermilion Glasshouse Botanical Archive address and ticket price",
+          "latency_ms": 2155.7365999324247,
+          "retrieved": [
+            {
+              "source": "vermilion_botanical_archive.pdf",
+              "page": 1,
+              "text": "Vermilion Glasshouse Botanical Archive Handbook - Page 1\nSection 1: Collection Scope and History. The Vermilion Glasshouse Botanical\nArchive houses 2,840 cataloged vascular plant specimens across four climate-\ncontrolled biomes: Cloud Montane, Arid Karst, Boreal Bog, and Coastal Heath.\nFounded in 1994 by botanist Dr. Clara Okafor, the archive serves as a regional\nrefuge for threatened endemic flora.\nViable seed accessions are dried to low moisture and stored inside a cryogenic\nseed vault chilled to -18 degrees Celsius.",
+              "distance": 0.20876574516296387
+            },
+            {
+              "source": "vermilion_botanical_archive.pdf",
+              "page": 3,
+              "text": "Vermilion Glasshouse Botanical Archive Handbook - Page 3\nSection 3: Herbarium Loans and Digital Imaging. External university researchers\nmay borrow pressed herbarium sheets for up to 90 days after submitting Form HB-12\nto the curator.\nHigh-resolution digitization uses a 100-megapixel overhead camera scanner\noperating at 600 DPI resolution.\nEvery scanned specimen sheet includes a standardized 24-patch color reference card\nplaced beside the plant label.",
+              "distance": 0.29559576511383057
+            },
+            {
+              "source": "vermilion_botanical_archive.pdf",
+              "page": 2,
+              "text": "Vermilion Glasshouse Botanical Archive Handbook - Page 2\nSection 2: Biome Climate and Biological Pest Control. The Cloud Montane\nconservatory maintains 82 percent relative humidity using ultrasonic misting\nnozzles fed by rainwater cisterns with a 45,000-liter capacity.\nBiological pest control inside all four glasshouses relies exclusively on\npredatory mites (Phytoseiulus persimilis) released at a density of 25 mites per\nsquare meter.\nSynthetic neonicotinoid pesticides are strictly prohibited across the entire\nbotanical campus.",
+              "distance": 0.3304902911186218
+            },
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 1,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 1\nSection 1: Facility Overview. The Aurora Ridge Optical Observatory sits atop Mount\nVeridian at an elevation of 3,420 meters and was founded in 2018 by an independent\nalpine astrophysics consortium.\nIts primary science instrument is the Helios-400 spectrograph, coupled to a\n2.4-meter primary mirror coated in protected silver to maximize near-infrared\nreflectance.\nRegular observing runs operate from April through November. The facility enters\nmandatory winter shutdown whenever overnight dome temperatures drop below -22\ndegrees Celsius.",
+              "distance": 0.49001598358154297
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 1
+        },
+        {
+          "source": "vermilion_botanical_archive.pdf",
+          "page": 1
+        },
+        {
+          "source": "vermilion_botanical_archive.pdf",
+          "page": 2
+        },
+        {
+          "source": "vermilion_botanical_archive.pdf",
+          "page": 3
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": null,
+      "keyword_match": null,
+      "missing_keywords": [],
+      "citation_correct": null,
+      "refusal_correct": true,
+      "e2e_latency_s": 17.467977500054985,
+      "error": null
+    },
+    {
+      "id": "q24",
+      "category": "unanswerable",
+      "question": "What is the maximum scientific payload weight in kilograms and acoustic modem baud rate of the Pelagic-8 glider?",
+      "expected_source": null,
+      "expected_pages": [],
+      "expected_keywords": [],
+      "final_answer": "The maximum scientific payload weight of the Pelagic-8 glider is not explicitly stated in the provided documents, however the Pelagic-7 glider's maximum payload is 64 kg.\n\nThe acoustic modem baud rate of the Pelagic-8 glider is not explicitly stated in the provided documents. However, the Pelagic-7 glider's acoustic modem operates at 12.0 kHz.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "Pelagic-8 glider maximum scientific payload weight acoustic modem baud rate"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "Pelagic-8 glider maximum scientific payload weight acoustic modem baud rate",
+          "latency_ms": 2110.7518000062555,
+          "retrieved": [
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 2,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 2\nSection 2: Scientific Payload and Satellite Telemetry. The science bay carries a\npumped CTD sensor sampling conductivity, temperature, and depth every 4 seconds,\npaired with an optical chlorophyll-a fluorometer.\nAt each surface inflection, occurring typically every 6 hours, the vehicle pitches\nnose-down to extend its tail-fin antenna above the waves.\nCompressed Short Burst Data (SBD) telemetry packets are transmitted to shore\noperations over the Iridium satellite network.",
+              "distance": 0.2516951560974121
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 1,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 1\nSection 1: Vehicle Mechanical Specifications. The Pelagic-7 autonomous underwater\nglider weighs 64 kilograms in air, measures 2.1 meters in length, and is rated to\na maximum operating depth of 1,000 meters.\nRather than using a propeller, propulsion relies on a buoyancy engine that pumps\nmineral oil between an internal reservoir and an external elastomeric bladder.\nUnder calm ocean currents, the glider achieves a typical horizontal survey speed\nof 0.28 meters per second.",
+              "distance": 0.2552592158317566
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 3,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 3\nSection 3: Battery Endurance and Recovery Operations. Primary power is supplied by\na non-rechargeable lithium-thionyl chloride battery pack providing 140 days of\ncontinuous endurance per deployment.\nIn the event of a mission abort, the acoustic recovery beacon pings at 12.0 kHz\nfor up to 72 hours to guide recovery vessels.\nBefore every sea launch, all main hull O-rings must pass a hydrostatic pressure\ntest at 110 bar.",
+              "distance": 0.2965637445449829
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 2,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 2\nSection 2: Islanding and Load-Shedding Controls. If the mainland subsea tie cable\nfrequency deviates outside the 49.5 Hz to 50.5 Hz band, automatic islanding\ntriggers within 18 milliseconds.\nWhen battery state-of-charge falls into Tier-2 conservation mode, municipal water\ndesalination pumps are throttled by 40 percent to extend autonomy.\nThe Harborhaven emergency clinic feeders remain assigned to Priority Group Alpha\nwith a guaranteed 72-hour power reserve.",
+              "distance": 0.439975380897522
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 2
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 1
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 2
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 3
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": null,
+      "keyword_match": null,
+      "missing_keywords": [],
+      "citation_correct": null,
+      "refusal_correct": false,
+      "e2e_latency_s": 24.63439250004012,
+      "error": null
+    },
+    {
+      "id": "q25",
+      "category": "unanswerable",
+      "question": "Which regional airline operates charter flights between Mount Veridian and Harborhaven Village?",
+      "expected_source": null,
+      "expected_pages": [],
+      "expected_keywords": [],
+      "final_answer": "I could not find any information on a regional airline operating charter flights between Mount Veridian and Harborhaven Village.",
+      "tool_calls": [
+        {
+          "name": "search_documents",
+          "arguments": {
+            "query": "regional airline charter flights Mount Veridian Harborhaven Village"
+          }
+        }
+      ],
+      "retrieval_calls": [
+        {
+          "query": "regional airline charter flights Mount Veridian Harborhaven Village",
+          "latency_ms": 2096.7170000076294,
+          "retrieved": [
+            {
+              "source": "aurora_observatory_guide.pdf",
+              "page": 1,
+              "text": "Aurora Ridge Optical Observatory Operations Guide - Page 1\nSection 1: Facility Overview. The Aurora Ridge Optical Observatory sits atop Mount\nVeridian at an elevation of 3,420 meters and was founded in 2018 by an independent\nalpine astrophysics consortium.\nIts primary science instrument is the Helios-400 spectrograph, coupled to a\n2.4-meter primary mirror coated in protected silver to maximize near-infrared\nreflectance.\nRegular observing runs operate from April through November. The facility enters\nmandatory winter shutdown whenever overnight dome temperatures drop below -22\ndegrees Celsius.",
+              "distance": 0.44794750213623047
+            },
+            {
+              "source": "kelpware_microgrid_spec.pdf",
+              "page": 2,
+              "text": "KelpWare Island Microgrid Technical Specification - Page 2\nSection 2: Islanding and Load-Shedding Controls. If the mainland subsea tie cable\nfrequency deviates outside the 49.5 Hz to 50.5 Hz band, automatic islanding\ntriggers within 18 milliseconds.\nWhen battery state-of-charge falls into Tier-2 conservation mode, municipal water\ndesalination pumps are throttled by 40 percent to extend autonomy.\nThe Harborhaven emergency clinic feeders remain assigned to Priority Group Alpha\nwith a guaranteed 72-hour power reserve.",
+              "distance": 0.4704936146736145
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 2,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 2\nSection 2: Scientific Payload and Satellite Telemetry. The science bay carries a\npumped CTD sensor sampling conductivity, temperature, and depth every 4 seconds,\npaired with an optical chlorophyll-a fluorometer.\nAt each surface inflection, occurring typically every 6 hours, the vehicle pitches\nnose-down to extend its tail-fin antenna above the waves.\nCompressed Short Burst Data (SBD) telemetry packets are transmitted to shore\noperations over the Iridium satellite network.",
+              "distance": 0.47326308488845825
+            },
+            {
+              "source": "pelagic_glider_handbook.pdf",
+              "page": 3,
+              "text": "Pelagic-7 Autonomous Underwater Glider Field Manual - Page 3\nSection 3: Battery Endurance and Recovery Operations. Primary power is supplied by\na non-rechargeable lithium-thionyl chloride battery pack providing 140 days of\ncontinuous endurance per deployment.\nIn the event of a mission abort, the acoustic recovery beacon pings at 12.0 kHz\nfor up to 72 hours to guide recovery vessels.\nBefore every sea launch, all main hull O-rings must pass a hydrostatic pressure\ntest at 110 bar.",
+              "distance": 0.48078542947769165
+            }
+          ]
+        }
+      ],
+      "retrieved_pairs": [
+        {
+          "source": "aurora_observatory_guide.pdf",
+          "page": 1
+        },
+        {
+          "source": "kelpware_microgrid_spec.pdf",
+          "page": 2
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 2
+        },
+        {
+          "source": "pelagic_glider_handbook.pdf",
+          "page": 3
+        }
+      ],
+      "cited_pages": [],
+      "retrieval_hit": null,
+      "keyword_match": null,
+      "missing_keywords": [],
+      "citation_correct": null,
+      "refusal_correct": true,
+      "e2e_latency_s": 21.8060928999912,
+      "error": null
+    }
+  ]
+}

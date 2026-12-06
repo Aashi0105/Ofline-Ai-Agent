@@ -1,0 +1,102 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Length 664 >>
+stream
+BT
+/F1 11 Tf
+54 740 Td
+15 TL
+(Pelagic-7 Autonomous Underwater Glider Field Manual - Page 1) Tj
+T* () Tj
+T* (Section 1: Vehicle Mechanical Specifications. The Pelagic-7 autonomous underwater) Tj
+T* (glider weighs 64 kilograms in air, measures 2.1 meters in length, and is rated to) Tj
+T* (a maximum operating depth of 1,000 meters.) Tj
+T* () Tj
+T* (Rather than using a propeller, propulsion relies on a buoyancy engine that pumps) Tj
+T* (mineral oil between an internal reservoir and an external elastomeric bladder.) Tj
+T* () Tj
+T* (Under calm ocean currents, the glider achieves a typical horizontal survey speed) Tj
+T* (of 0.28 meters per second.) Tj
+T* () Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 668 >>
+stream
+BT
+/F1 11 Tf
+54 740 Td
+15 TL
+(Pelagic-7 Autonomous Underwater Glider Field Manual - Page 2) Tj
+T* () Tj
+T* (Section 2: Scientific Payload and Satellite Telemetry. The science bay carries a) Tj
+T* (pumped CTD sensor sampling conductivity, temperature, and depth every 4 seconds,) Tj
+T* (paired with an optical chlorophyll-a fluorometer.) Tj
+T* () Tj
+T* (At each surface inflection, occurring typically every 6 hours, the vehicle pitches) Tj
+T* (nose-down to extend its tail-fin antenna above the waves.) Tj
+T* () Tj
+T* (Compressed Short Burst Data \(SBD\) telemetry packets are transmitted to shore) Tj
+T* (operations over the Iridium satellite network.) Tj
+T* () Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 611 >>
+stream
+BT
+/F1 11 Tf
+54 740 Td
+15 TL
+(Pelagic-7 Autonomous Underwater Glider Field Manual - Page 3) Tj
+T* () Tj
+T* (Section 3: Battery Endurance and Recovery Operations. Primary power is supplied by) Tj
+T* (a non-rechargeable lithium-thionyl chloride battery pack providing 140 days of) Tj
+T* (continuous endurance per deployment.) Tj
+T* () Tj
+T* (In the event of a mission abort, the acoustic recovery beacon pings at 12.0 kHz) Tj
+T* (for up to 72 hours to guide recovery vessels.) Tj
+T* () Tj
+T* (Before every sea launch, all main hull O-rings must pass a hydrostatic pressure) Tj
+T* (test at 110 bar.) Tj
+T* () Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 8 0 R >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000197 00000 n 
+0000000912 00000 n 
+0000001038 00000 n 
+0000001757 00000 n 
+0000001883 00000 n 
+0000002545 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+2671
+%%EOF
