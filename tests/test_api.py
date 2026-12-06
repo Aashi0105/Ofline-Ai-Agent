@@ -101,7 +101,7 @@ def test_chat_endpoint_with_rag_citations(
         {
             "message": {
                 "role": "assistant",
-                "content": "The acoustic beacon pings at 12.0 kHz (Page 1).",
+                "content": "The acoustic beacon pings at 12.0 kHz.",
             }
         },
     ]

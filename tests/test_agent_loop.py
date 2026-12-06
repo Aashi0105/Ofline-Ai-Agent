@@ -50,9 +50,11 @@ def test_agent_loop_with_mocked_ollama_tool_call_then_final_answer(
         },
     ]
 
-    def fake_chat(*, model, messages, tools):
+    def fake_chat(*, model, messages, tools, **kwargs):
         assert model == "llama3.2:3b"
         assert tools == agent.tools_schema
+        assert "keep_alive" in kwargs
+        assert kwargs.get("options", {}).get("num_predict") == agent.MAX_TOKENS
         recorded_calls.append([dict(m) for m in messages])
         return responses.pop(0)
 
@@ -136,7 +138,7 @@ def test_agent_loop_empty_retrieval_returns_refusal_without_second_llm_call(
 
     chat_call_count = 0
 
-    def fake_chat(*, model, messages, tools):
+    def fake_chat(*, model, messages, tools, **kwargs):
         nonlocal chat_call_count
         chat_call_count += 1
         if chat_call_count == 1:
@@ -193,7 +195,7 @@ def test_agent_loop_with_mocked_calculator_tool(
         },
     ]
 
-    def fake_chat(*, model, messages, tools):
+    def fake_chat(*, model, messages, tools, **kwargs):
         recorded_calls.append([dict(m) for m in messages])
         return responses.pop(0)
 

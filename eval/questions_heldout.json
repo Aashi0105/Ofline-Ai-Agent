@@ -1,0 +1,100 @@
+[
+  {
+    "id": "h01",
+    "category": "single_fact",
+    "question": "In what year was the Aurora Ridge Optical Observatory founded, and what is the diameter of its primary mirror in meters?",
+    "expected_source": "aurora_observatory_guide.pdf",
+    "expected_pages": [1],
+    "expected_keywords": ["2018", "2.4"]
+  },
+  {
+    "id": "h02",
+    "category": "single_fact",
+    "question": "Which priority group is assigned to the Harborhaven emergency clinic feeders, and how many hours of power reserve is guaranteed?",
+    "expected_source": "kelpware_microgrid_spec.pdf",
+    "expected_pages": [2],
+    "expected_keywords": ["Alpha", "72"]
+  },
+  {
+    "id": "h03",
+    "category": "single_fact",
+    "question": "What are the megapixel rating and DPI resolution of the overhead camera scanner used to digitize herbarium sheets at the Vermilion archive?",
+    "expected_source": "vermilion_botanical_archive.pdf",
+    "expected_pages": [3],
+    "expected_keywords": ["100", "600"]
+  },
+  {
+    "id": "h04",
+    "category": "single_fact",
+    "question": "For up to how many hours does the Pelagic-7 acoustic recovery beacon ping during a mission abort?",
+    "expected_source": "pelagic_glider_handbook.pdf",
+    "expected_pages": [3],
+    "expected_keywords": ["72"]
+  },
+  {
+    "id": "h05",
+    "category": "multi_page",
+    "question": "At the Aurora Ridge Optical Observatory, at what temperature in degrees Celsius is the CCD sensor stabilized during dark-frame acquisition, and how often must technicians inside the dome log blood oxygen saturation checks?",
+    "expected_source": "aurora_observatory_guide.pdf",
+    "expected_pages": [2, 3],
+    "expected_keywords": ["-110", "4 hours"]
+  },
+  {
+    "id": "h06",
+    "category": "multi_page",
+    "question": "In the KelpWare Island Microgrid specification, what is the capacity in MW of the rooftop solar photovoltaic panels, and below what remaining mass percentage are sacrificial zinc corrosion anodes replaced?",
+    "expected_source": "kelpware_microgrid_spec.pdf",
+    "expected_pages": [1, 3],
+    "expected_keywords": ["1.8", "35"]
+  },
+  {
+    "id": "h07",
+    "category": "multi_page",
+    "question": "In what year was the Vermilion Glasshouse Botanical Archive founded, and what relative humidity percentage is maintained in the Cloud Montane conservatory?",
+    "expected_source": "vermilion_botanical_archive.pdf",
+    "expected_pages": [1, 2],
+    "expected_keywords": ["1994", "82"]
+  },
+  {
+    "id": "h08",
+    "category": "unanswerable",
+    "question": "What is the maximum wind speed rating in knots for the Harborhaven Village harbor crane?",
+    "expected_source": null,
+    "expected_pages": [],
+    "expected_keywords": []
+  },
+  {
+    "id": "h09",
+    "category": "unanswerable",
+    "question": "What brand of mass spectrometer is installed in the Vermilion Glasshouse soil chemistry laboratory?",
+    "expected_source": null,
+    "expected_pages": [],
+    "expected_keywords": []
+  },
+  {
+    "id": "h10",
+    "category": "unanswerable",
+    "question": "What is the total length in kilometers of the gravel access road leading to Aurora Ridge Optical Observatory?",
+    "expected_source": null,
+    "expected_pages": [],
+    "expected_keywords": []
+  },
+  {
+    "id": "h11",
+    "category": "unanswerable",
+    "sub_category": "similar_identifier",
+    "question": "What is the weight in air and overall length of the Pelagic-9 autonomous underwater glider?",
+    "expected_source": null,
+    "expected_pages": [],
+    "expected_keywords": []
+  },
+  {
+    "id": "h12",
+    "category": "unanswerable",
+    "sub_category": "similar_identifier",
+    "question": "At what cooling temperature in degrees Celsius must calibration dark frames be captured with the Helios-500 spectrograph at Aurora Ridge?",
+    "expected_source": null,
+    "expected_pages": [],
+    "expected_keywords": []
+  }
+]

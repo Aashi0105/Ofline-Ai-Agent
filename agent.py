@@ -8,10 +8,16 @@ from tools import (
     DEFAULT_MAX_DISTANCE,
     DEFAULT_N_RESULTS,
     EMPTY_RETRIEVAL_MESSAGE,
+    MAX_TOKENS,
+    OLLAMA_KEEP_ALIVE,
     REFUSAL_ANSWER,
     SYSTEM_PROMPT,
     append_sources_to_answer,
+    build_system_prompt,
+    check_answer_grounding,
+    extract_snippets_from_observation,
     extract_sources_from_observation,
+    find_missing_identifiers,
     get_chroma_collection,
     inspect_dataset,
     safe_calculator,
@@ -62,14 +68,21 @@ def run_agent(user_query: str) -> str:
     logging.info(f"User Query: {user_query}")
 
     messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": build_system_prompt(collection)},
         {"role": "user", "content": user_query},
     ]
     retrieved_sources: list[tuple[str, str]] = []
+    retrieved_snippets: list[str] = []
     final_answer = ""
 
     while True:
-        response = ollama.chat(model=CHAT_MODEL, messages=messages, tools=tools_schema)
+        response = ollama.chat(
+            model=CHAT_MODEL,
+            messages=messages,
+            tools=tools_schema,
+            keep_alive=OLLAMA_KEEP_ALIVE,
+            options={"num_predict": MAX_TOKENS},
+        )
         assistant_message = response['message']
         messages.append(assistant_message)
 
@@ -88,12 +101,26 @@ def run_agent(user_query: str) -> str:
                 elif tool_name == "search_documents":
                     tool_result = search_documents(tool_args['query'])
                     obs_sources = extract_sources_from_observation(tool_result)
-                    if obs_sources:
+                    obs_snippets = extract_snippets_from_observation(tool_result)
+                    missing_ids = (
+                        find_missing_identifiers(user_query, obs_snippets)
+                        if obs_snippets
+                        else []
+                    )
+                    if obs_sources and not missing_ids:
                         retrieved_sources.extend(obs_sources)
-                    elif tool_result == EMPTY_RETRIEVAL_MESSAGE and not retrieved_sources:
-                        empty_search_only = True
+                        retrieved_snippets.extend(obs_snippets)
+                    else:
+                        if missing_ids:
+                            logging.warning(
+                                f"Missing question identifier(s) {missing_ids} in retrieved chunks; returning refusal."
+                            )
+                        if not retrieved_sources:
+                            empty_search_only = True
                 elif tool_name == "inspect_dataset":
-                    tool_result = inspect_dataset(tool_args['csv_path'])
+                    tool_result = inspect_dataset(
+                        tool_args.get("filename") or tool_args.get("csv_path") or ""
+                    )
                 else:
                     tool_result = "Error: Unknown tool"
 
@@ -109,9 +136,16 @@ def run_agent(user_query: str) -> str:
                     return final_answer
 
         elif 'content' in assistant_message and assistant_message['content']:
-            final_answer = append_sources_to_answer(
-                assistant_message['content'], retrieved_sources
-            )
+            raw_answer = assistant_message['content']
+            if retrieved_snippets:
+                grounded, reason = check_answer_grounding(raw_answer, retrieved_snippets)
+                if not grounded:
+                    logging.warning(f"Grounding check rejected answer ({reason}); returning refusal.")
+                    final_answer = REFUSAL_ANSWER
+                    print(f"🤖 Agent: {final_answer}\n")
+                    logging.info(f"Final Answer: {final_answer}")
+                    break
+            final_answer = append_sources_to_answer(raw_answer, retrieved_sources)
             print(f"🤖 Agent: {final_answer}\n")
             logging.info(f"Final Answer: {final_answer}")
             break
@@ -134,5 +168,5 @@ if __name__ == "__main__":
     # Test 3: RAG (You MUST run ingest.py first and have a sample.pdf!)
     run_agent("What is the main topic of the document?")
 
-    # Test 4: CSV Inspector (Make sure data/data.csv exists!)
-    run_agent("Can you inspect the dataset at data/data.csv and tell me what columns it has?")
+    # Test 4: CSV Inspector (Make sure a CSV exists inside data/uploads/)
+    run_agent("Can you inspect the CSV dataset data.csv and tell me what columns it has?")

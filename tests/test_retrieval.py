@@ -163,3 +163,98 @@ def test_extract_and_format_sources_line_preserves_order_and_deduplicates() -> N
     assert pairs == [("b.pdf", "2"), ("a.pdf", "1")]
     assert tools.format_sources_line(pairs) == "Sources: b.pdf (Page 2), a.pdf (Page 1)"
     assert tools.extract_sources_from_observation(tools.EMPTY_RETRIEVAL_MESSAGE) == []
+
+
+def test_rerank_promotes_exact_identifier_from_top_10_candidates() -> None:
+    requested_n: list[int] = []
+
+    class FakeTenCandidateCollection:
+        def count(self) -> int:
+            return 12
+
+        def query(self, query_texts, n_results, include):
+            requested_n.append(n_results)
+            # Vector order puts Pelagic-7 chunks ahead of Pelagic-8 (at index 5)
+            docs = [
+                "Pelagic-7 underwater glider weighs 64 kg and surveys oceans.",
+                "Pelagic-7 buoyancy engine pumps mineral oil.",
+                "Pelagic-7 CTD sensor samples every 4 seconds.",
+                "Pelagic-7 battery pack provides 140 days endurance.",
+                "Pelagic-7 hull O-rings tested at 110 bar.",
+                "Pelagic-8 autonomous glider surveys deep trenches with titanium hull.",
+            ]
+            metas = [{"source": f"doc_{i}.pdf", "page": i + 1} for i in range(6)]
+            dists = [0.15, 0.20, 0.25, 0.30, 0.35, 0.45]
+            return {"documents": [docs], "metadatas": [metas], "distances": [dists]}
+
+    items = tools.retrieve_documents(
+        FakeTenCandidateCollection(),
+        "What is the hull of the Pelagic-8 autonomous glider?",
+        n_results=4,
+        max_distance=0.60,
+    )
+
+    assert requested_n == [10]
+    assert len(items) == 4
+    assert items[0]["file"] == "doc_5.pdf"
+    assert "Pelagic-8" in items[0]["snippet"]
+
+
+def test_missing_identifier_refusal_in_retrieval_and_agent_loop(
+    fake_collection, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_collection.add(
+        documents=[
+            "Pelagic-7 underwater glider weighs 64 kg and cruises at 0.28 meters per second."
+        ],
+        metadatas=[{"source": "pelagic_glider_handbook.pdf", "page": 1}],
+        ids=["p7_1"],
+    )
+
+    # Vector similarity alone would retrieve Pelagic-7, but Pelagic-8 is missing -> []
+    items = tools.retrieve_documents(
+        fake_collection,
+        "Pelagic-8 underwater glider weighs speed",
+        max_distance=None,
+    )
+    assert items == []
+    assert (
+        agent.search_documents("Pelagic-8 underwater glider weighs speed", max_distance=None)
+        == tools.EMPTY_RETRIEVAL_MESSAGE
+    )
+
+    # Full agent loop must refuse without making a second LLM call even if tool query drops "Pelagic-8"
+    calls = 0
+
+    def fake_chat(**kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return {
+                "message": {
+                    "role": "assistant",
+                    "tool_calls": [
+                        {
+                            "function": {
+                                "name": "search_documents",
+                                "arguments": {"query": "underwater glider weighs speed"},
+                            }
+                        }
+                    ],
+                }
+            }
+        raise AssertionError("Second LLM call should not happen when identifier is missing")
+
+    monkeypatch.setattr(agent.ollama, "chat", fake_chat)
+
+    answer = agent.run_agent("What does the Pelagic-8 glider weigh?")
+    assert calls == 1
+    assert answer == "I could not find this in the uploaded documents."
+
+
+def test_lowercase_hyphenated_compound_does_not_falsely_refuse() -> None:
+    missing = tools.find_missing_identifiers(
+        "What temperature is used during dark-frame acquisition?",
+        ["Calibration dark frames must be acquired while stabilized at -110 C."],
+    )
+    assert missing == []

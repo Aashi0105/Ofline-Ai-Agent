@@ -3,20 +3,31 @@ import os
 
 import ollama
 import streamlit as st
-from pypdf import PdfReader
 
 from tools import (
     CHAT_MODEL,
+    CSV_UPLOADS_DIR,
+    DATA_DIR,
     DEFAULT_MAX_DISTANCE,
     DEFAULT_N_RESULTS,
     EMPTY_RETRIEVAL_MESSAGE,
+    MAX_TOKENS,
+    OLLAMA_KEEP_ALIVE,
     REFUSAL_ANSWER,
-    SYSTEM_PROMPT,
     append_sources_to_answer,
+    build_system_prompt,
+    check_answer_grounding,
+    delete_document_chunks,
+    extract_snippets_from_observation,
     extract_sources_from_observation,
+    find_missing_identifiers,
     get_chroma_collection as _get_chroma_collection,
+    ingest_pdf_bytes,
     inspect_dataset,
+    list_documents,
+    list_uploaded_csvs,
     safe_calculator,
+    save_uploaded_csv,
     search_documents_in_collection,
     tools_schema,
 )
@@ -30,6 +41,7 @@ if not os.path.exists('logs'):
     os.makedirs('logs')
 if not os.path.exists('data'):
     os.makedirs('data')
+os.makedirs(CSV_UPLOADS_DIR, exist_ok=True)
 logging.basicConfig(filename='logs/agent.log', level=logging.INFO, format='%(asctime)s - %(message)s')
 
 
@@ -61,11 +73,13 @@ def search_documents(
 # 3. SESSION STATE INITIALIZATION
 # ==========================================
 if "messages" not in st.session_state:
-    st.session_state.messages = [{"role": "system", "content": SYSTEM_PROMPT}]
-if "uploaded_pdf_name" not in st.session_state:
-    st.session_state.uploaded_pdf_name = None
-if "uploaded_csv_name" not in st.session_state:
-    st.session_state.uploaded_csv_name = None
+    st.session_state.messages = [{"role": "system", "content": build_system_prompt(collection)}]
+if "last_uploaded_pdf_id" not in st.session_state:
+    st.session_state.last_uploaded_pdf_id = None
+if "last_uploaded_csv_id" not in st.session_state:
+    st.session_state.last_uploaded_csv_id = None
+if "sidebar_notice" not in st.session_state:
+    st.session_state.sidebar_notice = None
 
 # ==========================================
 # 4. STREAMLIT SIDEBAR
@@ -77,59 +91,77 @@ with st.sidebar:
     db_count = collection.count()
     st.metric("📄 Knowledge Base Chunks", db_count)
 
+    if st.session_state.sidebar_notice:
+        st.success(st.session_state.sidebar_notice)
+        st.session_state.sidebar_notice = None
+
     st.divider()
 
-    # PDF Uploader (FIXED: Clears old DB and saves file properly)
+    # PDF Uploader (Multi-document: keeps existing PDFs; same-name upload replaces only that file)
     st.subheader("Upload Data")
     uploaded_pdf = st.file_uploader("Upload PDF", type="pdf", key="pdf_uploader")
-    if uploaded_pdf and uploaded_pdf.name != st.session_state.uploaded_pdf_name:
-        with st.spinner("Ingesting new PDF... (Clearing old memory first)"):
-            try:
-                # 1. Delete old documents so it ONLY knows the new PDF
-                collection.delete(where={"source": {"$ne": ""}})  # Deletes everything
+    if uploaded_pdf is not None:
+        pdf_file_id = getattr(uploaded_pdf, "file_id", None) or uploaded_pdf.name
+        if pdf_file_id != st.session_state.last_uploaded_pdf_id:
+            with st.spinner("Ingesting PDF..."):
+                try:
+                    info = ingest_pdf_bytes(
+                        collection,
+                        uploaded_pdf.name,
+                        bytes(uploaded_pdf.getbuffer()),
+                        data_dir=DATA_DIR,
+                    )
+                    st.session_state.last_uploaded_pdf_id = pdf_file_id
+                    st.session_state.sidebar_notice = (
+                        f"✅ Indexed {info['filename']} ({info['pages']} pages, {info['chunks']} chunks)."
+                    )
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Error ingesting PDF: {e}")
 
-                # 2. Save uploaded file to disk so PyPDF can read it reliably
-                save_path = os.path.join("data", uploaded_pdf.name)
-                with open(save_path, "wb") as f:
-                    f.write(uploaded_pdf.getbuffer())
+    # Ingested Documents list with per-document delete button
+    docs = list_documents(collection)
+    st.subheader(f"📚 Ingested Documents ({len(docs)})")
+    if not docs:
+        st.caption("No PDFs uploaded yet.")
+    else:
+        for doc in docs:
+            col_name, col_del = st.columns([3, 1])
+            with col_name:
+                st.markdown(f"**{doc['filename']}**  \n{doc['pages']} pages • {doc['chunks']} chunks")
+            with col_del:
+                if st.button("Delete", key=f"del_doc_{doc['id']}", help=f"Delete {doc['filename']}"):
+                    delete_document_chunks(collection, doc["id"], data_dir=DATA_DIR)
+                    st.session_state.sidebar_notice = f"🗑️ Deleted {doc['filename']}."
+                    st.rerun()
 
-                # 3. Read and Ingest
-                reader = PdfReader(save_path)
-                all_chunks, all_metadatas, all_ids = [], [], []
-                for i, page in enumerate(reader.pages):
-                    text = page.extract_text()
-                    if text:
-                        chunks = [text[j:j+1000] for j in range(0, len(text), 800)]
-                        for k, chunk in enumerate(chunks):
-                            all_chunks.append(chunk)
-                            all_metadatas.append({"source": uploaded_pdf.name, "page": i + 1})
-                            all_ids.append(f"{uploaded_pdf.name}_p{i}_c{k}")
+    st.divider()
 
-                if all_chunks:
-                    collection.add(documents=all_chunks, metadatas=all_metadatas, ids=all_ids)
-
-                st.session_state.uploaded_pdf_name = uploaded_pdf.name
-                st.success(f"✅ Added {len(reader.pages)} pages!")
-            except Exception as e:
-                st.error(f"Error ingesting PDF: {e}")
-
-    # CSV Uploader
+    # CSV Uploader (Saves under data/uploads/ with safe filename validation)
     uploaded_csv = st.file_uploader("Upload CSV Dataset", type="csv", key="csv_uploader")
-    if uploaded_csv and uploaded_csv.name != st.session_state.uploaded_csv_name:
-        try:
-            csv_save_path = os.path.join("data", "data.csv")
-            with open(csv_save_path, "wb") as f:
-                f.write(uploaded_csv.getbuffer())
-            st.session_state.uploaded_csv_name = uploaded_csv.name
-            st.success("✅ CSV saved to memory!")
-        except Exception as e:
-            st.error(f"Error saving CSV: {e}")
+    if uploaded_csv is not None:
+        csv_file_id = getattr(uploaded_csv, "file_id", None) or uploaded_csv.name
+        if csv_file_id != st.session_state.last_uploaded_csv_id:
+            try:
+                saved_csv = save_uploaded_csv(
+                    os.path.basename(uploaded_csv.name),
+                    bytes(uploaded_csv.getbuffer()),
+                )
+                st.session_state.last_uploaded_csv_id = csv_file_id
+                st.session_state.sidebar_notice = f"✅ Saved CSV '{saved_csv.name}' to data/uploads/."
+                st.rerun()
+            except Exception as e:
+                st.error(f"Error saving CSV: {e}")
+
+    uploaded_csvs = list_uploaded_csvs()
+    if uploaded_csvs:
+        st.caption("Uploaded CSVs (`data/uploads/`): " + ", ".join(f"`{name}`" for name in uploaded_csvs))
 
     st.divider()
 
     # Clear Chat Button
     if st.button("🗑️ Clear Chat History"):
-        st.session_state.messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+        st.session_state.messages = [{"role": "system", "content": build_system_prompt(collection)}]
         st.rerun()
 
 # ==========================================
@@ -152,6 +184,7 @@ if prompt := st.chat_input("Ask your agent anything..."):
     # Display user message
     with st.chat_message("user"):
         st.markdown(prompt)
+    st.session_state.messages[0] = {"role": "system", "content": build_system_prompt(collection)}
     st.session_state.messages.append({"role": "user", "content": prompt})
 
     # Agent Loop
@@ -161,9 +194,16 @@ if prompt := st.chat_input("Ask your agent anything..."):
 
         with st.spinner("Agent is thinking... (Running locally on your CPU)"):
             retrieved_sources: list[tuple[str, str]] = []
+            retrieved_snippets: list[str] = []
             while True:
                 try:
-                    response = ollama.chat(model=CHAT_MODEL, messages=st.session_state.messages, tools=tools_schema)
+                    response = ollama.chat(
+                        model=CHAT_MODEL,
+                        messages=st.session_state.messages,
+                        tools=tools_schema,
+                        keep_alive=OLLAMA_KEEP_ALIVE,
+                        options={"num_predict": MAX_TOKENS},
+                    )
                     assistant_message = response['message']
                     st.session_state.messages.append(assistant_message)
 
@@ -183,12 +223,26 @@ if prompt := st.chat_input("Ask your agent anything..."):
                                 elif tool_name == "search_documents":
                                     tool_result = search_documents(tool_args['query'])
                                     obs_sources = extract_sources_from_observation(tool_result)
-                                    if obs_sources:
+                                    obs_snippets = extract_snippets_from_observation(tool_result)
+                                    missing_ids = (
+                                        find_missing_identifiers(prompt, obs_snippets)
+                                        if obs_snippets
+                                        else []
+                                    )
+                                    if obs_sources and not missing_ids:
                                         retrieved_sources.extend(obs_sources)
-                                    elif tool_result == EMPTY_RETRIEVAL_MESSAGE and not retrieved_sources:
-                                        empty_search_only = True
+                                        retrieved_snippets.extend(obs_snippets)
+                                    else:
+                                        if missing_ids:
+                                            logging.warning(
+                                                f"Missing question identifier(s) {missing_ids} in retrieved chunks; returning refusal."
+                                            )
+                                        if not retrieved_sources:
+                                            empty_search_only = True
                                 elif tool_name == "inspect_dataset":
-                                    tool_result = inspect_dataset(tool_args['csv_path'])
+                                    tool_result = inspect_dataset(
+                                        tool_args.get("filename") or tool_args.get("csv_path") or ""
+                                    )
                                 else:
                                     tool_result = "Error: Unknown tool"
 
@@ -205,9 +259,17 @@ if prompt := st.chat_input("Ask your agent anything..."):
                             break
 
                     elif 'content' in assistant_message and assistant_message['content']:
-                        full_response = append_sources_to_answer(
-                            assistant_message['content'], retrieved_sources
-                        )
+                        raw_answer = assistant_message['content']
+                        if retrieved_snippets:
+                            grounded, reason = check_answer_grounding(raw_answer, retrieved_snippets)
+                            if not grounded:
+                                logging.warning(f"Grounding check rejected answer ({reason}); returning refusal.")
+                                full_response = REFUSAL_ANSWER
+                                st.session_state.messages[-1] = {"role": "assistant", "content": full_response}
+                                response_placeholder.markdown(full_response)
+                                logging.info(f"Final Answer: {full_response}")
+                                break
+                        full_response = append_sources_to_answer(raw_answer, retrieved_sources)
                         st.session_state.messages[-1] = {"role": "assistant", "content": full_response}
                         response_placeholder.markdown(full_response)
                         logging.info(f"Final Answer: {full_response}")

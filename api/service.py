@@ -12,7 +12,6 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 import agent  # noqa: E402
-import ingest  # noqa: E402
 import tools  # noqa: E402
 
 DATA_DIR = REPO_ROOT / "data"
@@ -24,98 +23,26 @@ SYSTEM_PROMPT = tools.SYSTEM_PROMPT
 
 def list_documents() -> list[dict[str, Any]]:
     """Return ingested PDFs grouped by document ID (filename)."""
-    data = agent.collection.get(include=["metadatas"])
-    metadatas = data.get("metadatas") or []
-
-    grouped: dict[str, dict[str, Any]] = {}
-    for meta in metadatas:
-        if not meta:
-            continue
-        source = str(meta.get("source") or "unknown")
-        doc_id = os.path.basename(source) or source
-        page = meta.get("page")
-
-        entry = grouped.setdefault(
-            doc_id,
-            {
-                "id": doc_id,
-                "filename": doc_id,
-                "source": source,
-                "pages_set": set(),
-                "chunks": 0,
-            },
-        )
-        entry["chunks"] += 1
-        if isinstance(page, int):
-            entry["pages_set"].add(page)
-
-    results = []
-    for doc_id in sorted(grouped):
-        item = grouped[doc_id]
-        results.append(
-            {
-                "id": item["id"],
-                "filename": item["filename"],
-                "source": item["source"],
-                "pages": max(item["pages_set"]) if item["pages_set"] else 0,
-                "chunks": item["chunks"],
-            }
-        )
-    return results
+    return tools.list_documents(agent.collection)
 
 
 def save_and_ingest_pdf(filename: str, content: bytes) -> dict[str, Any]:
     """Save an uploaded PDF to data/ and ingest it into agent.collection."""
-    safe_name = os.path.basename(filename).strip()
-    if not safe_name or not safe_name.lower().endswith(".pdf"):
-        raise ValueError("Only .pdf files are supported.")
-    if not content:
-        raise ValueError("Uploaded PDF file is empty.")
-
-    # Remove any previously ingested chunks/file for this same document ID before writing
-    delete_document_chunks(safe_name)
-
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    save_path = DATA_DIR / safe_name
-    save_path.write_bytes(content)
-
-    try:
-        chunks, metadatas, ids, num_pages = ingest.extract_pdf_chunks(str(save_path))
-        if chunks:
-            agent.collection.add(documents=chunks, metadatas=metadatas, ids=ids)
-    except Exception:
-        if save_path.exists():
-            save_path.unlink()
-        raise
-
-    return {
-        "id": safe_name,
-        "filename": safe_name,
-        "pages": num_pages,
-        "chunks": len(chunks),
-    }
+    return tools.ingest_pdf_bytes(
+        agent.collection,
+        filename,
+        content,
+        data_dir=DATA_DIR,
+    )
 
 
 def delete_document_chunks(doc_id: str) -> int:
     """Delete all chunks matching doc_id from ChromaDB. Returns count removed."""
-    data = agent.collection.get(include=["metadatas"])
-    ids = data.get("ids") or []
-    metadatas = data.get("metadatas") or []
-
-    target_ids: list[str] = []
-    for chunk_id, meta in zip(ids, metadatas):
-        source = str((meta or {}).get("source") or "")
-        if source == doc_id or os.path.basename(source) == doc_id:
-            target_ids.append(chunk_id)
-
-    if target_ids:
-        agent.collection.delete(ids=target_ids)
-
-    disk_path = DATA_DIR / os.path.basename(doc_id)
-    if disk_path.exists() and disk_path.is_file() and disk_path.suffix.lower() == ".pdf":
-        disk_path.unlink()
-
-    return len(target_ids)
+    return tools.delete_document_chunks(
+        agent.collection,
+        doc_id,
+        data_dir=DATA_DIR,
+    )
 
 
 def check_health() -> dict[str, Any]:
@@ -168,7 +95,7 @@ def run_chat(question: str) -> dict[str, Any]:
     logging.info(f"API User Query: {question}")
 
     messages: list[dict[str, Any]] = [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": tools.build_system_prompt(agent.collection)},
         {"role": "user", "content": question},
     ]
 
@@ -176,13 +103,16 @@ def run_chat(question: str) -> dict[str, Any]:
     citations: list[dict[str, Any]] = []
     seen_citations: set[tuple[str, str, str]] = set()
     retrieved_sources: list[tuple[str, Any]] = []
+    retrieved_snippets: list[str] = []
     final_answer = ""
 
     for _ in range(MAX_TOOL_ITERATIONS):
         response = agent.ollama.chat(
-            model="llama3.2:3b",
+            model=tools.CHAT_MODEL,
             messages=messages,
             tools=agent.tools_schema,
+            keep_alive=tools.OLLAMA_KEEP_ALIVE,
+            options={"num_predict": tools.MAX_TOKENS},
         )
         assistant_message = response["message"]
         messages.append(assistant_message)
@@ -199,17 +129,31 @@ def run_chat(question: str) -> dict[str, Any]:
                     tool_result = agent.safe_calculator(tool_args["expression"])
                 elif tool_name == "search_documents":
                     tool_result, found_citations = _search_with_citations(tool_args["query"])
-                    if found_citations:
+                    obs_snippets = [cit["snippet"] for cit in found_citations]
+                    missing_ids = (
+                        tools.find_missing_identifiers(question, obs_snippets)
+                        if obs_snippets
+                        else []
+                    )
+                    if found_citations and not missing_ids:
                         for cit in found_citations:
                             retrieved_sources.append((cit["file"], cit["page"]))
+                            retrieved_snippets.append(cit["snippet"])
                             key = (cit["file"], str(cit["page"]), cit["snippet"])
                             if key not in seen_citations:
                                 seen_citations.add(key)
                                 citations.append(cit)
-                    elif tool_result == tools.EMPTY_RETRIEVAL_MESSAGE and not retrieved_sources:
-                        empty_search_only = True
+                    else:
+                        if missing_ids:
+                            logging.warning(
+                                f"API Missing question identifier(s) {missing_ids} in retrieved chunks; returning refusal."
+                            )
+                        if not retrieved_sources:
+                            empty_search_only = True
                 elif tool_name == "inspect_dataset":
-                    tool_result = agent.inspect_dataset(tool_args["csv_path"])
+                    tool_result = agent.inspect_dataset(
+                        tool_args.get("filename") or tool_args.get("csv_path") or ""
+                    )
                 else:
                     tool_result = "Error: Unknown tool"
 
@@ -223,9 +167,16 @@ def run_chat(question: str) -> dict[str, Any]:
                 logging.info(f"API Final Answer: {final_answer}")
                 break
         elif assistant_message.get("content"):
-            final_answer = tools.append_sources_to_answer(
-                assistant_message["content"], retrieved_sources
-            )
+            raw_answer = assistant_message["content"]
+            if retrieved_snippets:
+                grounded, reason = tools.check_answer_grounding(raw_answer, retrieved_snippets)
+                if not grounded:
+                    logging.warning(f"API Grounding check rejected answer ({reason}); returning refusal.")
+                    final_answer = tools.REFUSAL_ANSWER
+                    citations = []
+                    logging.info(f"API Final Answer: {final_answer}")
+                    break
+            final_answer = tools.append_sources_to_answer(raw_answer, retrieved_sources)
             logging.info(f"API Final Answer: {final_answer}")
             break
         else:
