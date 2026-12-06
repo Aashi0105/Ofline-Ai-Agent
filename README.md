@@ -1,28 +1,45 @@
-# Offline AI Agent 🤖
+# Offline AI Agent
 
-> A privacy-first, 100% offline autonomous AI agent powered by Ollama and ChromaDB that runs locally on your machine with zero cloud API dependencies.
+[![CI](https://github.com/Aashi0105/Ofline-Ai-Agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Aashi0105/Ofline-Ai-Agent/actions/workflows/ci.yml)
 
----
-
-## 📖 Overview
-
-**Offline AI Agent** solves the data privacy and vendor lock-in challenges of cloud-based AI by executing entire agentic reasoning workflows locally. Leveraging **Ollama** (`llama3.2:3b`) for language reasoning and **ChromaDB** with `nomic-embed-text` embeddings for vector storage, it performs document retrieval-augmented generation (RAG), dataset inspection, and safe mathematical computations without a single byte of data leaving your device.
+1. A 100% local RAG and tool-calling AI agent built with Ollama (`llama3.2:3b`, `nomic-embed-text`), ChromaDB, FastAPI, Next.js, and Streamlit.
+2. Runs completely offline on your machine so private PDFs, CSVs, and query logs never leave localhost or touch cloud APIs.
+3. See measured accuracy, citation reliability, and CPU latency in [Results](#results).
 
 ---
 
-## ✨ Features
+## Results
 
-- **🔒 100% Offline & Air-Gapped Capable**: Operates entirely on your local machine using Ollama and local storage. No external API keys, rate limits, or data leak risks.
-- **📚 Local Document RAG with Citations**: Ingests PDFs into an embedded **ChromaDB** vector database using `nomic-embed-text` embeddings. Queries retrieve the most relevant chunks accompanied by precise page-level citations (`Source: Page X`).
-- **🛡️ AST-Based Safe Math Evaluator**: Employs Python's Abstract Syntax Tree (`ast.parse`) with a strict whitelist of arithmetic operators (`+`, `-`, `*`, `/`, `**`, unary `-`), completely eliminating arbitrary code execution risks inherent to `eval()`.
-- **📊 CSV & Dataset Inspector**: Loads and summarizes tabular datasets on demand, providing structural metadata (`df.info()`), preview rows (`df.head(3)`), and statistical breakdowns (`df.describe()`).
-- **🔁 Autonomous Agentic Loop**: Built directly on Ollama's native tool-calling protocol (`llama3.2:3b`). The model autonomously reasons, invokes appropriate tools, consumes observations, and iterates until formulating a final response.
-- **💻 Interactive Streamlit Chat UI**: Modern web interface featuring real-time expandable tool execution status cards (`st.status`), live chunk metrics, instant PDF/CSV uploaders, and session management.
-- **📝 Comprehensive Trajectory Logging**: Records all user queries, tool calls, arguments, observations, and final model outputs to `logs/agent.log` for auditable tracing and debugging.
+Evaluated on **25 questions** (`15` single-fact, `5` multi-page, `5` unanswerable) across 4 short 3-page PDFs (`12` pages, `12` chunks) using `llama3.2:3b` (chat/tool calling) and `nomic-embed-text` (embeddings), running **CPU-only** via Ollama on `Intel(R) Core(TM) Ultra 5 226V` (`8` cores / `8` threads), `15.55 GB` RAM, `Windows 11`.
+
+| Metric | Baseline | Run 2 (Retrieval + Prompt) | Run 3 (Deterministic Citations) |
+| :--- | :--- | :--- | :--- |
+| **Retrieval Hit Rate (Answerable)** | 18/20 (90.00%) | 20/20 (100.00%) | 20/20 (100.00%) |
+| - Single-Fact Retrieval Hit Rate | 14/15 (93.33%) | 15/15 (100.00%) | 15/15 (100.00%) |
+| - Multi-Page Retrieval Hit Rate | 4/5 (80.00%) | 5/5 (100.00%) | 5/5 (100.00%) |
+| **Answer Keyword Match Rate (Answerable)** | 18/20 (90.00%) | 20/20 (100.00%) | 20/20 (100.00%) |
+| - Single-Fact Keyword Match Rate | 14/15 (93.33%) | 15/15 (100.00%) | 15/15 (100.00%) |
+| - Multi-Page Keyword Match Rate | 4/5 (80.00%) | 5/5 (100.00%) | 5/5 (100.00%) |
+| **Citation Page Correctness (Answerable)** | 0/20 (0.00%) | 0/20 (0.00%) | 20/20 (100.00%) |
+| - Single-Fact Citation Correctness | 0/15 (0.00%) | 0/15 (0.00%) | 15/15 (100.00%) |
+| - Multi-Page Citation Correctness | 0/5 (0.00%) | 0/5 (0.00%) | 5/5 (100.00%) |
+| **Refusal Correctness (Unanswerable)** | 5/5 (100.00%) | 4/5 (80.00%) | 4/5 (80.00%) |
+| **Retrieval Latency p50** | 2114.47 ms | 2110.75 ms | 2124.43 ms |
+| **Retrieval Latency p95** | 2172.60 ms | 2195.41 ms | 2206.09 ms |
+| **End-to-End Latency p50** | 14.622 s | 22.409 s | 21.470 s |
+| **End-to-End Latency p95** | 20.644 s | 28.848 s | 28.564 s |
+
+*Note: Baseline and Run 2 scored prose `Page` mentions anywhere in the answer, while Run 3 scored the code-appended `Sources:` line; re-running the original `13a0108` baseline agent under the Run 3 scorer also scored `0/20 (0.00%)` on citations (see [docs/eval_results_baseline_current_scoring.md](docs/eval_results_baseline_current_scoring.md)). Detailed reports: [Baseline](docs/eval_results_baseline.md), [Run 2](docs/eval_results.md), [Run 3](docs/eval_results_run3.md).*
+
+### What I learned
+
+- **What improved**: Increasing `n_results` from `2` to `4` with a `0.60` squared-L2 distance threshold, near-duplicate removal, and stricter tool-use prompting raised Retrieval Hit Rate and Answer Keyword Match from `18/20 (90.00%)` to `20/20 (100.00%)`. Generating `Sources:` deterministically in code raised Citation Page Correctness from `0/20 (0.00%)` to `20/20 (100.00%)`.
+- **What got worse**: Refusal Correctness dropped from `5/5 (100.00%)` (Baseline) to `4/5 (80.00%)` (Run 2 and Run 3). End-to-end latency increased from `14.622 s` (`p50`) / `20.644 s` (`p95`) to `22.409 s` / `28.848 s` in Run 2 and `21.470 s` / `28.564 s` in Run 3 due to larger context (`n_results=4`) and prompt tokens on CPU; retrieval `p95` also increased slightly (`2172.60 ms` → `2195.41 ms` → `2206.09 ms`).
+- **What the small 3B model cannot do reliably**: `llama3.2:3b` failed to emit page citations on its own (`0/20` in Baseline and Run 2), occasionally skipped `search_documents` or emitted malformed tool JSON (`q14`, `q18` in Baseline), and confused near-match documents — on `q24` (asking about the `Pelagic-8` glider), it retrieved `Pelagic-7` chunks and attributed `Pelagic-7`'s `12.0 kHz` beacon / `64 kg` spec to `Pelagic-8` instead of refusing.
 
 ---
 
-## 🏗️ Architecture & How It Works
+## Architecture
 
 ```mermaid
 flowchart TD
@@ -38,10 +55,10 @@ flowchart TD
         HealthAPI["/health (GET)"]
     end
 
-    subgraph AgentCore ["Offline Agent & Ingestion Core"]
+    subgraph AgentCore ["Offline Agent & Shared Tools (tools.py)"]
         Ingest["ingest.py (pypdf + 1000-char chunking)"]
-        Loop["agent.py (Tool-Calling Loop)"]
-        Tools["Tools: search_documents | safe_calculator | inspect_dataset"]
+        Loop["agent.py / tools.py (Tool Loop + Sources)"]
+        Tools["search_documents | safe_calculator | inspect_dataset"]
     end
 
     subgraph LocalRuntime ["100% Local Storage & Models"]
@@ -64,207 +81,115 @@ flowchart TD
     Chroma -->|Local Embeddings| Ollama
 ```
 
-### Execution Flow:
-1. **Ingestion**: Documents are chunked (1,000 characters with 200 character overlap) and vectorized using local `nomic-embed-text` embeddings, tagged with page metadata, and stored in `./chroma_db`.
-2. **User Query**: The user asks a question via the Next.js web app, Streamlit web app, or CLI runner.
-3. **Reasoning & Tool Selection**: The `llama3.2:3b` model evaluates whether external tools are needed:
-   - **Math questions** $\rightarrow$ `safe_calculator`
-   - **Document inquiries** $\rightarrow$ `search_documents`
-   - **Dataset questions** $\rightarrow$ `inspect_dataset`
-   - **General conversation** $\rightarrow$ Direct LLM response (no tools triggered)
-4. **Observation Feedback**: The tool output is appended to the message history as a `tool` role message.
-5. **Synthesis & Citation**: The agent synthesizes the retrieved observations into a coherent response with exact page citations (`file`, `page`, `snippet`).
+---
+
+## Features & Tech Stack
+
+- **100% Offline**: Local inference (`llama3.2:3b`) and embeddings (`nomic-embed-text`) via Ollama at `localhost:11434`; ChromaDB telemetry explicitly disabled (`anonymized_telemetry=False`).
+- **Deterministic Citations & Refusal**: Appends `Sources: <file> (Page <page>), ...` in code from distance-filtered, deduplicated ChromaDB chunks, and returns `"I could not find this in the uploaded documents."` when nothing passes the threshold.
+- **Sandboxed AST Math Evaluator**: `ast.parse(..., mode='eval')` whitelist (`+`, `-`, `*`, `/`, `**`, unary `-`) rejecting non-numeric constants, calls, attributes, unknown names, and huge exponents (`MAX_EXPONENT = 1000`).
+- **CSV Profiler**: Summarizes CSV schema, head rows, and descriptive statistics via `pandas`.
+- **Three Interfaces**: Next.js App Router + Tailwind UI (`frontend/`), FastAPI REST backend (`api/`), and Streamlit UI (`app.py`).
 
 ---
 
-## 🛠️ Tech Stack
+## Setup & Usage
 
-| Component | Technology | Purpose |
-| :--- | :--- | :--- |
-| **Language** | Python 3.10+ | Core application logic |
-| **Local LLM Engine** | [Ollama](https://ollama.com/) | Offline model execution runtime |
-| **Inference Model** | `llama3.2:3b` | Reasoning and tool calling |
-| **Embeddings Model** | `nomic-embed-text` | High-performance local text embeddings |
-| **Vector Store** | [ChromaDB](https://www.trychroma.com/) | Persistent vector database (`PersistentClient`) |
-| **User Interface** | [Streamlit](https://streamlit.io/) | Chat interface and document upload sidebar |
-| **Document Processing** | [pypdf](https://pypdf.readthedocs.io/) | PDF parsing and page-level extraction |
-| **Data Analysis** | [Pandas](https://pandas.pydata.org/) | CSV parsing, profiling, and summary statistics |
-| **Security** | Python `ast` & `operator` | Sandboxed mathematical evaluation |
-
----
-
-## 🚀 Setup & Installation
-
-### 1. Prerequisites: Install Ollama & Pull Models
-Download and install Ollama from [ollama.com](https://ollama.com/). Then open your terminal and pull the required models:
-
+### Prerequisites
+1. Install [Ollama](https://ollama.com/) and pull the required local models:
 ```bash
-# Pull the reasoning model (supports native tool calling)
 ollama pull llama3.2:3b
-
-# Pull the local embedding model
 ollama pull nomic-embed-text
 ```
-
-Ensure the Ollama service is running locally at `http://localhost:11434`.
-
-### 2. Clone the Repository
+2. Clone the repo and install Python dependencies:
 ```bash
 git clone https://github.com/Aashi0105/Ofline-Ai-Agent.git
 cd Ofline-Ai-Agent
-```
-
-### 3. Set Up Virtual Environment
-```bash
-# Create virtual environment
 python -m venv venv
-
-# Activate on Windows (PowerShell)
-.\venv\Scripts\activate
-
-# Activate on macOS / Linux
-source venv/bin/activate
-```
-
-### 4. Install Dependencies
-```bash
+# Windows (PowerShell): .\venv\Scripts\activate
+# macOS / Linux: source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-*(Alternatively: `pip install streamlit ollama chromadb pypdf pandas`)*
-
----
-
-## 💻 Usage
-
-### Option A: FastAPI Backend + Next.js Frontend (Recommended)
-
-1. Ensure local models are pulled in Ollama:
-```bash
-ollama pull llama3.2:3b
-ollama pull nomic-embed-text
-```
-
-2. Start the FastAPI backend (`http://localhost:8000`):
+### Option A: FastAPI Backend + Next.js Frontend
+1. Start the FastAPI server (`http://localhost:8000`):
 ```bash
 uvicorn api.main:app --reload --port 8000
 ```
-
-3. In a second terminal, install frontend dependencies and start Next.js (`http://localhost:3000`):
+2. In a second terminal, start the Next.js frontend (`http://localhost:3000`):
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-Open `http://localhost:3000` in your browser.
-
-<!-- PLACEHOLDER: Screenshot 1 - Main 3-panel Next.js UI (Documents, Chat, Citations & Tools) -->
-> 📷 *Screenshot 1 Placeholder (`assets/nextjs_workspace.png`): 3-panel workspace showing PDF upload/list, chat conversation, and citations + tools panel.*
-
-<!-- PLACEHOLDER: Screenshot 2 - Citation inspection and Offline mode badge -->
-> 📷 *Screenshot 2 Placeholder (`assets/nextjs_citations.png`): Close-up of the "Offline mode: no cloud calls" badge, tool-call trace, and page-level citation snippets.*
-
-### Option B: Interactive Streamlit Web App
-Launch the Streamlit web interface:
+### Option B: Streamlit Web App
 ```bash
 streamlit run app.py
 ```
-1. Open your browser at `http://localhost:8501`.
-2. Use the **Agent Controls** sidebar to upload a PDF or CSV file.
-3. Start chatting! Watch the agent reason and invoke tools in real time.
-
----
 
 ### Option C: CLI Pipeline
-
-#### 1. Ingest Documents via Command Line
-Place your PDF into `data/sample.pdf`, then run the ingestion script:
 ```bash
-python ingest.py
-```
-Output:
-```text
-Setting up ChromaDB and Ollama Embeddings...
-Reading data/sample.pdf...
-Chunking and embedding (this might take a minute)...
-✅ Success! Ingested 5 pages into offline ChromaDB.
-```
-
-#### 2. Run the Command-Line Agent
-```bash
-python agent.py
+python ingest.py   # ingests data/sample.pdf into ./chroma_db
+python agent.py    # runs sample CLI queries
 ```
 
 ---
 
-### Example Queries & Agent Behaviors
+## Images
 
-| Query Type | Example User Prompt | Agent Behavior & Output |
-| :--- | :--- | :--- |
-| **General Knowledge** | *"What is the capital of France?"* | Direct reply without invoking tools: *"The capital of France is Paris."* |
-| **Safe Math** | *"What is 254 multiplied by 13, plus 500?"* | Calls `safe_calculator({'expression': '254 * 13 + 500'})` $\rightarrow$ Result: `3802`. |
-| **Document RAG** | *"What is the main summary of the document?"* | Calls `search_documents({'query': 'main summary'})` $\rightarrow$ Returns exact matching chunks with citations: `(Source: Page 1)`. |
-| **Dataset Inspection** | *"Can you inspect the dataset at data/data.csv and tell me what columns it has?"* | Calls `inspect_dataset({'csv_path': 'data/data.csv'})` $\rightarrow$ Summarizes schema (`Name`, `Age`, `Role`, `Salary`), head records, and statistical distributions. |
-
-> 💡 **Sample Files Note**: Any files in `data/` (such as `data.csv` or test PDFs) are mock/sample files intended purely for initial testing. You can replace them with your own datasets and documents or upload new files directly through the Streamlit sidebar.
+- `docs/screenshots/chat.png` — *(Placeholder: 3-panel Next.js workspace showing PDF upload/list, local chat conversation, and `"Offline mode: no cloud calls"` badge.)*
+- `docs/screenshots/citations.png` — *(Placeholder: Right-hand Citations & Tools panel showing retrieved file/page snippets, invoked tool name, and response latency in ms.)*
 
 ---
 
-## 📁 Project Structure
+## Tests
 
-```text
-offlineagent/
-├── agent.py            # CLI agent controller with tool-routing loop, AST evaluator, and retriever
-├── app.py              # Streamlit web application with sidebar uploaders, status UI, and session state
-├── ingest.py           # Standalone document ingestion script for chunking and embedding PDFs
-├── requirements.txt    # Python package dependencies
-├── .gitignore          # Excludes venv, chroma_db, logs, environment variables, and cache
-├── chroma_db/          # Local vector database directory (excluded from git, regenerated locally)
-├── data/               # Local folder for input documents (sample data.csv provided; replace with yours)
-└── logs/               # Execution trajectory log file (excluded from git for privacy)
-```
-
----
-
-## 🧪 Run the Tests
-
-Install development dependencies and run the offline unit test suite (no Ollama server required):
+Install test dependencies and run the offline pytest suite (no running Ollama server required; `@pytest.mark.integration` tests are skipped by default):
 
 ```bash
 pip install -r requirements-dev.txt
-pytest
+pytest -v
 ```
 
-Tests requiring a running Ollama server (`llama3.2:3b` and `nomic-embed-text`) are marked with `@pytest.mark.integration` and skipped by default. To run them explicitly:
+Latest run (`.\venv\Scripts\python.exe -m pytest -v`): **68 collected — 67 passed, 1 skipped, 0 failed** in `11.81s`.
 
+To include live Ollama integration tests (`llama3.2:3b` and `nomic-embed-text` running locally):
 ```bash
 pytest --run-integration
 ```
 
 ---
 
-## 🛡️ Safety Note: AST Math Evaluator
+## Project Structure
 
-Many AI agent demonstrations rely on Python's built-in `eval()` or `exec()` functions to perform calculations, exposing systems to Remote Code Execution (RCE) vulnerabilities (e.g., `__import__('os').system('rm -rf /')`).
-
-This agent implements a **strictly sandboxed AST evaluator** in `agent.py` and `app.py`:
-- Parses the expression into an Abstract Syntax Tree using `ast.parse(expression, mode='eval')`.
-- Whitelists only safe mathematical binary operators (`ast.Add`, `ast.Sub`, `ast.Mult`, `ast.Div`, `ast.Pow`) and unary negation (`ast.USub`).
-- Explicitly rejects variable names (`ast.Name`), function calls (`ast.Call`), attribute accesses (`ast.Attribute`), and statements.
-- Any attempt to run arbitrary Python code or unsupported syntax safely raises an error without executing system instructions.
+```text
+Ofline-Ai-Agent/
+├── agent.py              # CLI agent loop reusing shared tools
+├── app.py                # Streamlit UI reusing shared tools
+├── ingest.py             # PDF chunking (1000 chars, 200 overlap) and ChromaDB ingestion
+├── tools.py              # Shared retrieval, distance filtering, deduplication, AST math, CSV & Sources helpers
+├── api/                  # FastAPI backend (/health, /documents, /chat)
+├── frontend/             # Next.js App Router + TypeScript + Tailwind UI
+├── eval/                 # 4 evaluation PDFs, 25 questions, run_eval.py, and JSON result logs
+├── docs/                 # Baseline, Run 2, Run 3 eval reports & docs/screenshots/
+├── tests/                # Pytest unit suite + opt-in Ollama integration test
+├── requirements.txt      # Runtime dependencies
+├── requirements-dev.txt  # Dev/test dependencies (includes pytest)
+└── .github/workflows/ci.yml
+```
 
 ---
 
-## ⚠️ Limitations & Future Work
+## Limitations
 
-- **Single Model Configuration**: The tool calling schemas and prompting are tailored for `llama3.2:3b`. Larger models (e.g., `llama3.1:8b`, `mistral`) can be configured by updating the model parameter in `ollama.chat`.
-- **Single-Document Vector Collection**: Uploading a new PDF through the Streamlit sidebar clears the previous collection to prioritize context accuracy for the active document. Multi-document collection namespaces are planned.
-- **Fixed CSV Path in UI**: The Streamlit interface automatically routes dataset inspection queries to `data/data.csv`. Dynamic multi-CSV path resolution is an upcoming enhancement.
-- **Hardware Dependent Performance**: Response latency depends on your local CPU/GPU hardware, as all inference and embedding generation runs locally.
+- **Single-document upload in Streamlit UI**: Uploading a new PDF in `app.py` clears the existing ChromaDB collection before indexing; use the FastAPI backend (`api/`) to index and manage multiple PDFs concurrently.
+- **Fixed CSV path in Streamlit UI**: `app.py` saves uploaded CSVs to `data/data.csv` and directs CSV queries there (`agent.py` and `api/` accept arbitrary `csv_path`).
+- **Small evaluation set**: The benchmark uses 25 questions across 4 short PDFs (12 pages total), so single-question differences (`4–5 pp`, or `20 pp` on 5-question subsets) are not statistically conclusive.
+- **Small 3B model & CPU-only latency**: `llama3.2:3b` cannot reliably self-cite pages or distinguish closely named entities (`Pelagic-7` vs. `Pelagic-8`) without code guardrails, and runs at `21.470 s` (`p50`) / `28.564 s` (`p95`) end-to-end on CPU.
 
 ---
 
-## 📄 License
+## License
 
-This project is currently not yet licensed. You may customize and add an open-source license (such as MIT or Apache 2.0) if you choose to publish it publicly.
+This project is currently not yet licensed.
