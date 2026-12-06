@@ -152,9 +152,7 @@ python agent.py    # runs sample CLI queries
 
 ## Images
 
-- `docs/screenshots/chat.png` — *(Placeholder: 3-panel Next.js workspace showing PDF upload/list, local chat conversation, and `"Offline mode: no cloud calls"` badge.)*
-- `docs/screenshots/citations.png` — *(Placeholder: Right-hand Citations & Tools panel showing retrieved file/page snippets, invoked tool name, and response latency in ms.)*
-- `docs/demo.gif` — *(Placeholder: Short walkthrough of multi-PDF upload, document Q&A with deterministic `Sources:` citations, and tool-call execution.)*
+Screenshots and a demo GIF will be added.
 
 ---
 
