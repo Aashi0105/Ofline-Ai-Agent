@@ -24,6 +24,10 @@ __pycache__/
 # Vector Database (local ChromaDB cache, regenerated via ingest.py / app.py)
 chroma_db/
 
+# Local Uploaded Test PDFs & CSV Uploads (keep data/data.csv tracked)
+data/*.pdf
+data/uploads/
+
 # Logs & Execution Trajectories (contains local chat and query history)
 logs/
 *.log
