@@ -263,7 +263,9 @@ if prompt := st.chat_input("Ask your agent anything..."):
                         if retrieved_snippets:
                             grounded, reason = check_answer_grounding(raw_answer, retrieved_snippets)
                             if not grounded:
-                                logging.warning(f"Grounding check rejected answer ({reason}); returning refusal.")
+                                logging.warning(
+                                    f"Grounding check rejected answer ({reason}); draft={raw_answer!r}; returning refusal."
+                                )
                                 full_response = REFUSAL_ANSWER
                                 st.session_state.messages[-1] = {"role": "assistant", "content": full_response}
                                 response_placeholder.markdown(full_response)

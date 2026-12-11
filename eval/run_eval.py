@@ -332,6 +332,16 @@ def run_evaluation(
             citation_correct = None
             refusal_correct = (error_msg is None) and check_refusal(final_answer)
 
+        pre_grounding_answer = (
+            q_answers[-1]
+            if (
+                q_answers
+                and final_answer == tools.REFUSAL_ANSWER
+                and q_answers[-1].strip() != tools.REFUSAL_ANSWER
+            )
+            else None
+        )
+
         per_question_results.append(
             {
                 "id": q["id"],
@@ -341,6 +351,7 @@ def run_evaluation(
                 "expected_pages": expected_pages,
                 "expected_keywords": expected_keywords,
                 "final_answer": final_answer,
+                "pre_grounding_answer": pre_grounding_answer,
                 "tool_calls": q_tool_calls,
                 "retrieval_calls": q_retrieval_calls,
                 "retrieved_pairs": [

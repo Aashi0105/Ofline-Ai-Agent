@@ -171,7 +171,9 @@ def run_chat(question: str) -> dict[str, Any]:
             if retrieved_snippets:
                 grounded, reason = tools.check_answer_grounding(raw_answer, retrieved_snippets)
                 if not grounded:
-                    logging.warning(f"API Grounding check rejected answer ({reason}); returning refusal.")
+                    logging.warning(
+                        f"API Grounding check rejected answer ({reason}); draft={raw_answer!r}; returning refusal."
+                    )
                     final_answer = tools.REFUSAL_ANSWER
                     citations = []
                     logging.info(f"API Final Answer: {final_answer}")

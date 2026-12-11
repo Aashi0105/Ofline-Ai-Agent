@@ -439,6 +439,15 @@ _NON_ENTITY_CAPITALIZED = {
 }
 
 
+def _normalize_grounding_text(text: str) -> str:
+    """Symmetrically normalize text for deterministic grounding checks."""
+    norm = text.lower()
+    norm = re.sub(r"(?<=\d),(?=\d)", "", norm)
+    norm = re.sub(r"\s+", " ", norm)
+    norm = re.sub(r"(?<![\d.])0(\d:\d{2})(?![:\d])", r"\1", norm)
+    return norm
+
+
 def check_answer_grounding(
     answer: str,
     retrieved_snippets: list[str],
@@ -455,33 +464,44 @@ def check_answer_grounding(
 
     context_raw = "\n".join(retrieved_snippets)
     context_lower = context_raw.lower()
-    context_norm_nums = re.sub(r"(?<=\d),(?=\d)", "", context_lower)
-    context_compact = re.sub(r"[\s,-]+", "", context_lower)
+    context_norm_nums = _normalize_grounding_text(context_raw)
+    context_compact = re.sub(r"[\s,-]+", "", context_norm_nums)
 
-    # Normalize horizontal whitespace to single spaces for consistent sentence-start lookbehinds
+    # Normalize horizontal whitespace to single spaces and strip leading list numbering
     norm_answer = re.sub(r"[ \t]+", " ", answer)
-    # Strip markdown list numbering (e.g. "1. ", "2. ") before scanning numbers
     cleaned_for_nums = re.sub(r"(?m)^\s*\d+[.)]\s+", "", norm_answer)
+    ans_norm_nums = _normalize_grounding_text(cleaned_for_nums)
 
-    # 1. Hyphenated / alphanumeric technical identifiers (e.g. Pelagic-8, Helios-400, Ed25519)
+    # 1. Hyphenated / alphanumeric technical identifiers and number+unit tokens (e.g. Pelagic-8, 12.0kHz)
     tech_pattern = (
         r"\b[A-Za-z]+-[A-Za-z0-9]*\d[A-Za-z0-9-]*\b"
         r"|\b[A-Za-z]+\d+[A-Za-z0-9-]*\b"
-        r"|\b\d+[A-Za-z]+\b"
+        r"|\b\d+(?:\.\d+)?[A-Za-z]+\b"
     )
+    num_unit_rx = re.compile(r"^(\d+(?:\.\d+)?)([a-z]+)$")
     tech_terms = re.findall(tech_pattern, norm_answer)
     for term in tech_terms:
-        t_low = re.sub(r"'s$", "", term.lower()).rstrip("'")
+        t_low = re.sub(r"'s$", "", term.lower()).rstrip("'\")]}.,;:")
+        unit_match = num_unit_rx.match(t_low)
+        if unit_match:
+            num_part, unit_part = unit_match.group(1), unit_match.group(2)
+            unit_rx = rf"(?<![0-9])(?<!\d\.){re.escape(num_part)}\s*{re.escape(unit_part)}(?![a-z0-9])"
+            if not re.search(unit_rx, context_norm_nums):
+                return False, f"unsupported technical term: {term}"
+            continue
+
         t_compact = re.sub(r"[\s,-]+", "", t_low)
-        if t_low not in context_lower and t_compact not in context_compact:
+        bound_rx = rf"(?<![a-z0-9.-]){re.escape(t_low)}(?![a-z0-9.-])"
+        compact_rx = rf"(?<![a-z0-9.]){re.escape(t_compact)}(?![a-z0-9.])"
+        if not re.search(bound_rx, context_norm_nums) and not re.search(compact_rx, context_compact):
             return False, f"unsupported technical term: {term}"
 
-    # 2. Standalone numbers (including decimals and negative numbers like -22, normalizing commas)
+    # 2. Standalone numbers (including decimals, negatives, time parts, thousands separators, trailing punctuation)
     # Strip technical identifiers already checked above so "-400" isn't read as -400
-    without_tech = re.sub(tech_pattern, " ", cleaned_for_nums)
-    for num in re.findall(r"(?<![A-Za-z0-9])-?\d[\d,]*(?:\.\d+)?(?![A-Za-z0-9])", without_tech):
-        num_norm = num.replace(",", "")
-        if not re.search(rf"(?<![0-9.]){re.escape(num_norm)}(?![0-9.])", context_norm_nums):
+    without_tech = re.sub(tech_pattern, " ", ans_norm_nums)
+    for num in re.findall(r"(?<![a-z0-9])(?<!\d\.)-?\d+(?:\.\d+)?(?![a-z0-9]|\.\d)", without_tech):
+        num_bound_rx = rf"(?<![0-9])(?<!\d\.){re.escape(num)}(?![0-9]|\.\d)"
+        if not re.search(num_bound_rx, context_norm_nums):
             return False, f"unsupported number: {num}"
 
     # 3. CamelCase identifiers (e.g. KelpWare) and all-caps acronyms (len >= 2)

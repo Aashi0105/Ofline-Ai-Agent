@@ -105,3 +105,23 @@ def test_bootstrap_median_diff_ci_is_deterministic_with_seed() -> None:
     assert res_unpaired_a == res_unpaired_b
     assert res_unpaired_a["n_before"] == 6
     assert res_unpaired_a["n_after"] == 5
+
+
+def test_analyze_runs_loads_all_10_runs_and_compares_run6_without_matplotlib() -> None:
+    from analysis import analyze_runs
+
+    raw_runs, pq_df = analyze_runs.load_all_runs()
+    assert "run6" in raw_runs
+    assert "heldout_run6" in raw_runs
+    assert len(pq_df) == (7 * 25) + (3 * 12)
+    assert "pre_grounding_answer" in pq_df.columns
+
+    summary_df = analyze_runs.build_run_summary(raw_runs)
+    assert len(summary_df) == 10 * len(analyze_runs.RATE_METRICS)
+
+    comps = analyze_runs.compute_paired_comparisons(raw_runs, seed=42, n_boot=500)
+    pairs = {(c["before"], c["after"]) for c in comps}
+    assert ("run5", "run6") in pairs
+    assert ("baseline_current_scoring", "run6") in pairs
+    assert ("heldout_after", "heldout_run6") in pairs
+    assert "matplotlib" not in sys.modules

@@ -87,6 +87,14 @@ RUN_SPECS: tuple[RunSpec, ...] = (
         scorer_version="v2_sources_line",
     ),
     RunSpec(
+        run_name="run6",
+        label="Run 6 (Grounding Punctuation Fix)",
+        results_file="eval/results_run6.json",
+        report_file="docs/eval_results_run6.md",
+        question_set="main_25",
+        scorer_version="v2_sources_line",
+    ),
+    RunSpec(
         run_name="heldout_before",
         label="Held-Out Before",
         results_file="eval/results_heldout_before.json",
@@ -99,6 +107,14 @@ RUN_SPECS: tuple[RunSpec, ...] = (
         label="Held-Out After",
         results_file="eval/results_heldout_after.json",
         report_file="docs/eval_heldout_after.md",
+        question_set="heldout_12",
+        scorer_version="v2_sources_line",
+    ),
+    RunSpec(
+        run_name="heldout_run6",
+        label="Held-Out Run 6 (Grounding Punctuation Fix)",
+        results_file="eval/results_heldout_run6.json",
+        report_file="docs/eval_heldout_run6.md",
         question_set="heldout_12",
         scorer_version="v2_sources_line",
     ),
@@ -202,6 +218,11 @@ def load_all_runs(
                     "cited_sources": cited_sources_str,
                     "missing_keywords": "; ".join(str(k) for k in missing_kws) if missing_kws else "",
                     "error": rec.get("error") if rec.get("error") is not None else np.nan,
+                    "pre_grounding_answer": (
+                        rec.get("pre_grounding_answer")
+                        if "pre_grounding_answer" in rec and rec["pre_grounding_answer"] is not None
+                        else np.nan
+                    ),
                     "final_answer": rec.get("final_answer") if rec.get("final_answer") is not None else np.nan,
                 }
             )
@@ -262,9 +283,13 @@ def compute_paired_comparisons(
         ("baseline_current_scoring", "run3"),
         ("baseline_current_scoring", "run4"),
         ("baseline_current_scoring", "run5"),
+        ("baseline_current_scoring", "run6"),
         ("run3", "run4"),
         ("run4", "run5"),
+        ("run5", "run6"),
         ("heldout_before", "heldout_after"),
+        ("heldout_after", "heldout_run6"),
+        ("heldout_before", "heldout_run6"),
     ]
 
     comparisons: list[dict[str, Any]] = []
@@ -350,11 +375,16 @@ def render_charts_if_available(
         "run3": "run3",
         "run4": "run4",
         "run5": "run5",
+        "run6": "run6",
         "heldout_before": "held_before",
         "heldout_after": "held_after",
+        "heldout_run6": "held_run6",
     }
-    run_order = [s.run_name for s in RUN_SPECS]
+    main_order = [s.run_name for s in RUN_SPECS if s.question_set == "main_25"]
+    held_order = [s.run_name for s in RUN_SPECS if s.question_set == "heldout_12"]
+    run_order = main_order + held_order
     tick_labels = [short_labels[r] for r in run_order]
+    n_main = len(main_order)
 
     # 1. Rates by run with 95% Wilson CI error bars
     target_metrics = [
@@ -363,7 +393,7 @@ def render_charts_if_available(
         ("citation_correctness", "Citation Correctness (n=20 main, n=7 held-out)"),
         ("refusal_correctness", "Refusal Correctness (n=5)"),
     ]
-    fig, axes = plt.subplots(2, 2, figsize=(13.5, 8.5), sharey=True)
+    fig, axes = plt.subplots(2, 2, figsize=(14.5, 8.5), sharey=True)
     for ax, (metric_key, title) in zip(axes.flat, target_metrics):
         sub = summary_df[summary_df["metric"] == metric_key].set_index("run_name").loc[run_order]
         y = sub["rate_pct"].to_numpy()
@@ -379,7 +409,7 @@ def render_charts_if_available(
             else:
                 colors.append("#2563eb")
         ax.bar(x, y, yerr=[err_low, err_high], capsize=4, color=colors, alpha=0.9)
-        ax.axvline(5.5, color="#475569", linestyle="--", linewidth=1.0, alpha=0.7)
+        ax.axvline(n_main - 0.5, color="#475569", linestyle="--", linewidth=1.0, alpha=0.7)
         ax.set_title(title, fontsize=10.5)
         ax.set_xticks(x)
         ax.set_xticklabels(tick_labels, rotation=28, ha="right", fontsize=8.5)
@@ -400,14 +430,14 @@ def render_charts_if_available(
     written.append(str(p1))
 
     # 2. Latency distributions by run (E2E seconds + zoomed retrieval ms with outlier callout)
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5.5))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 5.8))
     e2e_groups = [
         per_question_df.loc[per_question_df["run_name"] == r, "e2e_latency_s"].dropna().to_numpy()
         for r in run_order
     ]
     ax1.boxplot(e2e_groups, tick_labels=tick_labels)
-    ax1.axvline(6.5, color="#475569", linestyle="--", linewidth=1.0, alpha=0.7)
-    ax1.set_title("End-to-End Latency Distribution (s)")
+    ax1.axvline(n_main + 0.5, color="#475569", linestyle="--", linewidth=1.0, alpha=0.7)
+    ax1.set_title("End-to-End Latency Distribution (s; n=25 main, n=12 held-out)")
     ax1.set_ylabel("Seconds")
     ax1.set_xticks(np.arange(1, len(run_order) + 1))
     ax1.set_xticklabels(tick_labels, rotation=28, ha="right", fontsize=8.5)
@@ -423,20 +453,24 @@ def render_charts_if_available(
             if val < 1950.0:
                 low_outliers.append(f"{short_labels[r]}: {val:.1f} ms")
     ax2.boxplot(ret_groups, tick_labels=tick_labels)
-    ax2.axvline(6.5, color="#475569", linestyle="--", linewidth=1.0, alpha=0.7)
-    ax2.set_ylim(2000, 2380)
-    ax2.set_title("Retrieval Latency Distribution (ms, zoomed 2000–2380 ms)")
+    ax2.axvline(n_main + 0.5, color="#475569", linestyle="--", linewidth=1.0, alpha=0.7)
+    ax2.set_ylim(1980, 2380)
+    ax2.set_title("Retrieval Latency Distribution (ms, zoomed 1980–2380 ms)")
     ax2.set_ylabel("Milliseconds")
     ax2.set_xticks(np.arange(1, len(run_order) + 1))
     ax2.set_xticklabels(tick_labels, rotation=28, ha="right", fontsize=8.5)
     ax2.grid(axis="y", linestyle="--", alpha=0.35)
     if low_outliers:
+        wrapped = "\n".join(
+            "; ".join(low_outliers[k : k + 3]) for k in range(0, len(low_outliers), 3)
+        )
         ax2.text(
             0.02,
-            0.03,
-            "Off-scale fast cache hits (<2000 ms): " + "; ".join(low_outliers),
+            0.02,
+            "Off-scale fast cache hits (<1950 ms):\n" + wrapped,
             transform=ax2.transAxes,
-            fontsize=8,
+            fontsize=7.5,
+            verticalalignment="bottom",
             bbox={"facecolor": "#f8fafc", "edgecolor": "#cbd5e1", "pad": 4},
         )
     fig.tight_layout()
@@ -493,52 +527,56 @@ def render_charts_if_available(
     plt.close(fig)
     written.append(str(p3))
 
-    # 4. Improved / regressed / unchanged counts: baseline_current_scoring vs run5
-    comp = next(
-        c for c in comparisons if c["before"] == "baseline_current_scoring" and c["after"] == "run5"
-    )
-    metrics_list = ["retrieval_hit", "keyword_match", "citation_correct", "refusal_correct"]
-    metric_labels = [
-        "retrieval_hit\n(n=20)",
-        "keyword_match\n(n=20)",
-        "citation_correct\n(n=20)",
-        "refusal_correct\n(n=5)",
-    ]
-    improved = [comp["binary_tests"][m]["improved"] for m in metrics_list]
-    regressed = [comp["binary_tests"][m]["regressed"] for m in metrics_list]
-    unchanged = [comp["binary_tests"][m]["unchanged"] for m in metrics_list]
+    # 4. Improved / regressed / unchanged counts: baseline_current_scoring vs run5 AND vs run6
+    for before_name, after_name, fname in (
+        ("baseline_current_scoring", "run5", "baseline_vs_run5_transitions.png"),
+        ("baseline_current_scoring", "run6", "baseline_vs_run6_transitions.png"),
+    ):
+        comp = next(
+            c for c in comparisons if c["before"] == before_name and c["after"] == after_name
+        )
+        metrics_list = ["retrieval_hit", "keyword_match", "citation_correct", "refusal_correct"]
+        metric_labels = [
+            "retrieval_hit\n(n=20)",
+            "keyword_match\n(n=20)",
+            "citation_correct\n(n=20)",
+            "refusal_correct\n(n=5)",
+        ]
+        improved = [comp["binary_tests"][m]["improved"] for m in metrics_list]
+        regressed = [comp["binary_tests"][m]["regressed"] for m in metrics_list]
+        unchanged = [comp["binary_tests"][m]["unchanged"] for m in metrics_list]
 
-    fig, ax = plt.subplots(figsize=(9.5, 5.2))
-    x = np.arange(len(metrics_list))
-    w = 0.25
-    b1 = ax.bar(x - w, improved, width=w, label="Improved", color="#16a34a")
-    b2 = ax.bar(x, regressed, width=w, label="Regressed", color="#dc2626")
-    b3 = ax.bar(x + w, unchanged, width=w, label="Unchanged", color="#64748b")
-    for bars in (b1, b2, b3):
-        for rect in bars:
-            h = int(rect.get_height())
-            ax.annotate(
-                f"{h}",
-                xy=(rect.get_x() + rect.get_width() / 2.0, h),
-                xytext=(0, 3),
-                textcoords="offset points",
-                ha="center",
-                va="bottom",
-                fontsize=8.5,
-            )
-    ax.set_xticks(x)
-    ax.set_xticklabels(metric_labels)
-    ax.set_ylim(0, 22)
-    ax.yaxis.set_major_locator(MaxNLocator(integer=True))
-    ax.set_ylabel("Question Count")
-    ax.set_title("Question Outcomes: baseline_current_scoring vs run5 (v2_sources_line)")
-    ax.grid(axis="y", linestyle="--", alpha=0.35)
-    ax.legend()
-    fig.tight_layout()
-    p4 = figures_dir / "baseline_vs_run5_transitions.png"
-    fig.savefig(p4, dpi=150)
-    plt.close(fig)
-    written.append(str(p4))
+        fig, ax = plt.subplots(figsize=(9.5, 5.2))
+        x = np.arange(len(metrics_list))
+        w = 0.25
+        b1 = ax.bar(x - w, improved, width=w, label="Improved", color="#16a34a")
+        b2 = ax.bar(x, regressed, width=w, label="Regressed", color="#dc2626")
+        b3 = ax.bar(x + w, unchanged, width=w, label="Unchanged", color="#64748b")
+        for bars in (b1, b2, b3):
+            for rect in bars:
+                h = int(rect.get_height())
+                ax.annotate(
+                    f"{h}",
+                    xy=(rect.get_x() + rect.get_width() / 2.0, h),
+                    xytext=(0, 3),
+                    textcoords="offset points",
+                    ha="center",
+                    va="bottom",
+                    fontsize=8.5,
+                )
+        ax.set_xticks(x)
+        ax.set_xticklabels(metric_labels)
+        ax.set_ylim(0, 22)
+        ax.yaxis.set_major_locator(MaxNLocator(integer=True))
+        ax.set_ylabel("Question Count")
+        ax.set_title(f"Question Outcomes: {before_name} vs {after_name} (v2_sources_line)")
+        ax.grid(axis="y", linestyle="--", alpha=0.35)
+        ax.legend()
+        fig.tight_layout()
+        p_tr = figures_dir / fname
+        fig.savefig(p_tr, dpi=150)
+        plt.close(fig)
+        written.append(str(p_tr))
 
     return True, written
 
@@ -569,29 +607,39 @@ def write_analysis_report(
     base_v2_vs_run5 = next(
         c for c in comparisons if c["before"] == "baseline_current_scoring" and c["after"] == "run5"
     )
+    base_v2_vs_run6 = next(
+        c for c in comparisons if c["before"] == "baseline_current_scoring" and c["after"] == "run6"
+    )
     base_v2_vs_run3 = next(
         c for c in comparisons if c["before"] == "baseline_current_scoring" and c["after"] == "run3"
     )
     run3_vs_run4 = next(c for c in comparisons if c["before"] == "run3" and c["after"] == "run4")
     run4_vs_run5 = next(c for c in comparisons if c["before"] == "run4" and c["after"] == "run5")
+    run5_vs_run6 = next(c for c in comparisons if c["before"] == "run5" and c["after"] == "run6")
     heldout_comp = next(
         c for c in comparisons if c["before"] == "heldout_before" and c["after"] == "heldout_after"
     )
+    heldout_after_vs_run6 = next(
+        c for c in comparisons if c["before"] == "heldout_after" and c["after"] == "heldout_run6"
+    )
+    heldout_before_vs_run6 = next(
+        c for c in comparisons if c["before"] == "heldout_before" and c["after"] == "heldout_run6"
+    )
     v1_comp = next(c for c in comparisons if c["before"] == "baseline" and c["after"] == "run2")
 
-    sample_hw = raw_runs["run5"]["hardware"]
-    sample_models = raw_runs["run5"]["models"]
+    sample_hw = raw_runs["run6"]["hardware"]
+    sample_models = raw_runs["run6"]["models"]
 
     lines: list[str] = [
         "# Evaluation Statistical Analysis Report",
         "",
-        "This report analyses all 8 recorded evaluation runs stored in `eval/` using only computed numbers from the raw JSON result files and `analysis/stats.py`.",
+        f"This report analyses all {len(RUN_SPECS)} recorded evaluation runs stored in `eval/` using only computed numbers from the raw JSON result files and `analysis/stats.py`.",
         "",
         "---",
         "",
         "## 1. Run Inventory & Scorer Compatibility",
         "",
-        "Inspection of JSON schemas, timestamps, and `docs/failure_analysis.md` shows two distinct scorer versions across the 8 recorded runs:",
+        f"Inspection of JSON schemas, timestamps, and `docs/failure_analysis.md` shows two distinct scorer versions across the {len(RUN_SPECS)} recorded runs:",
         "",
         "| Run Name | Results File | Report File | Question Set | Questions (`SF`/`MP`/`UN`) | Scorer Version | `cited_sources` Field |",
         "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
@@ -610,8 +658,8 @@ def write_analysis_report(
     lines.extend(
         [
             "",
-            "- **Scorer Compatibility Rule**: `baseline` (`eval/results_baseline.json`) and `run2` (`eval/results.json`) used `v1_prose_page_citations` (no `cited_sources` field; checked `Page N` mentions in prose). `baseline_current_scoring`, `run3`, `run4`, `run5`, `heldout_before`, and `heldout_after` all used `v2_sources_line` (checking the code-generated `Sources: <file> (Page <page>)` line).",
-            "- Accordingly, statistical comparisons never mix `v1` and `v2` scores: **`baseline_current_scoring`** (`eval/results_baseline_current_scoring.json`) serves as the baseline for all `v2_sources_line` runs (`run3`, `run4`, `run5`), `baseline` vs. `run2` are compared only within `v1_prose_page_citations`, and `heldout_before` vs. `heldout_after` are compared on the 12-question held-out set.",
+            "- **Scorer Compatibility Rule**: `baseline` (`eval/results_baseline.json`) and `run2` (`eval/results.json`) used `v1_prose_page_citations` (no `cited_sources` field; checked `Page N` mentions in prose). `baseline_current_scoring`, `run3`, `run4`, `run5`, `run6`, `heldout_before`, `heldout_after`, and `heldout_run6` all used `v2_sources_line` (checking the code-generated `Sources: <file> (Page <page>)` line).",
+            "- Accordingly, statistical comparisons never mix `v1` and `v2` scores: **`baseline_current_scoring`** (`eval/results_baseline_current_scoring.json`) serves as the baseline for all `v2_sources_line` runs (`run3`, `run4`, `run5`, `run6`), `baseline` vs. `run2` are compared only within `v1_prose_page_citations`, and `heldout_before`, `heldout_after`, and `heldout_run6` are compared on the 12-question held-out set.",
             "",
             "---",
             "",
@@ -726,18 +774,28 @@ def write_analysis_report(
     # Extract concrete failed answers/details for q04, q16, q07, q18, q24
     r4_q04 = next(r for r in raw_runs["run4"]["results"] if r["id"] == "q04")
     r5_q04 = next(r for r in raw_runs["run5"]["results"] if r["id"] == "q04")
+    r6_q04 = next(r for r in raw_runs["run6"]["results"] if r["id"] == "q04")
     r5_q16 = next(r for r in raw_runs["run5"]["results"] if r["id"] == "q16")
+    r6_q16 = next(r for r in raw_runs["run6"]["results"] if r["id"] == "q16")
     r3_q24 = next(r for r in raw_runs["run3"]["results"] if r["id"] == "q24")
 
     hb_h11 = next(r for r in raw_runs["heldout_before"]["results"] if r["id"] == "h11")
     ha_h11 = next(r for r in raw_runs["heldout_after"]["results"] if r["id"] == "h11")
+    h6_h11 = next(r for r in raw_runs["heldout_run6"]["results"] if r["id"] == "h11")
     hb_h12 = next(r for r in raw_runs["heldout_before"]["results"] if r["id"] == "h12")
     ha_h12 = next(r for r in raw_runs["heldout_after"]["results"] if r["id"] == "h12")
+    h6_h12 = next(r for r in raw_runs["heldout_run6"]["results"] if r["id"] == "h12")
 
     b2_cit = base_v2_vs_run5["binary_tests"]["citation_correct"]
     b2_ret = base_v2_vs_run5["binary_tests"]["retrieval_hit"]
     b2_kw = base_v2_vs_run5["binary_tests"]["keyword_match"]
     b2_ref = base_v2_vs_run5["binary_tests"]["refusal_correct"]
+    b2_6_cit = base_v2_vs_run6["binary_tests"]["citation_correct"]
+    b2_6_ret = base_v2_vs_run6["binary_tests"]["retrieval_hit"]
+    b2_6_kw = base_v2_vs_run6["binary_tests"]["keyword_match"]
+    b2_6_ref = base_v2_vs_run6["binary_tests"]["refusal_correct"]
+    r56_kw = run5_vs_run6["binary_tests"]["keyword_match"]
+    r56_cit = run5_vs_run6["binary_tests"]["citation_correct"]
     v1_kw = v1_comp["binary_tests"]["keyword_match"]
     r34_kw = run3_vs_run4["binary_tests"]["keyword_match"]
     r45_kw = run4_vs_run5["binary_tests"]["keyword_match"]
@@ -750,30 +808,30 @@ def write_analysis_report(
             "## 5. Plain-Language Findings: What Improved, What Got Worse, and Why",
             "",
             "### What Improved",
-            f"- **Deterministic page citations (`baseline_current_scoring` -> `run3` / `run4` / `run5`)**: Under identical `v2_sources_line` scoring, citation accuracy moved from `0/20` to `20/20` in `run3` (`improved=20`, `regressed=0`, exact McNemar `p={_fmt_p(base_v2_vs_run3['binary_tests']['citation_correct']['p_value'])}`) and `18/20` in `run5` (`improved={b2_cit['improved']}`, `regressed={b2_cit['regressed']}`, `p={_fmt_p(b2_cit['p_value'])}`).",
-            f"- **Baseline tool-routing misses fixed (`baseline_current_scoring` -> `run5`)**: Questions `q07` and `q18` both moved from retrieval FAIL (`q07` invoked `safe_calculator`, `q18` called no tool in `eval/results_baseline_current_scoring.json`) to PASS in `run3`–`run5` (`retrieval_hit` improved `{b2_ret['improved']}`: `{', '.join(b2_ret['improved_ids'])}`, regressed `0`).",
-            f"- **Held-out sibling-identifier speedups (`heldout_before` -> `heldout_after`)**: All accuracy metrics stayed at `100.00%` (`7/7` retrieval/keyword/citation, `5/5` refusal), while early missing-identifier refusal cut E2E median latency by `{heldout_comp['e2e_latency_boot_s']['diff_median']:+.3f} s` (`{heldout_comp['e2e_latency_boot_s']['median_before']:.3f} s` -> `{heldout_comp['e2e_latency_boot_s']['median_after']:.3f} s`, 95% bootstrap CI `[{heldout_comp['e2e_latency_boot_s']['ci_low']:+.3f}, {heldout_comp['e2e_latency_boot_s']['ci_high']:+.3f}] s`). On the two sibling-identifier traps, `h11` (`Pelagic-9`) dropped from `{hb_h11['e2e_latency_s']:.3f} s` to `{ha_h11['e2e_latency_s']:.3f} s` and `h12` (`Helios-500`) dropped from `{hb_h12['e2e_latency_s']:.3f} s` to `{ha_h12['e2e_latency_s']:.3f} s`.",
+            f"- **Deterministic page citations (`baseline_current_scoring` -> `run3`..`run6`)**: Under identical `v2_sources_line` scoring, citation accuracy moved from `0/20` to `20/20` in `run3` (`improved=20`, `regressed=0`, exact McNemar `p={_fmt_p(base_v2_vs_run3['binary_tests']['citation_correct']['p_value'])}`), `18/20` in `run5` (`p={_fmt_p(b2_cit['p_value'])}`), and **`20/20` in `run6`** (`improved={b2_6_cit['improved']}`, `regressed={b2_6_cit['regressed']}`, `p={_fmt_p(b2_6_cit['p_value'])}`).",
+            f"- **Baseline tool-routing misses fixed (`baseline_current_scoring` -> `run5` / `run6`)**: Questions `q07` and `q18` both moved from retrieval FAIL (`q07` invoked `safe_calculator`, `q18` called no tool in `eval/results_baseline_current_scoring.json`) to PASS in `run3`–`run6` (`retrieval_hit` improved `{b2_6_ret['improved']}`: `{', '.join(b2_6_ret['improved_ids'])}`, regressed `0`).",
+            f"- **Grounding punctuation fix (`run5` -> `run6`)**: Fixing `check_answer_grounding` so trailing sentence punctuation after numbers/times (such as `\"16:30.\"`) no longer triggers false rejections brought `q04` back to PASS (`{'PASS' if r6_q04['keyword_match'] and r6_q04['citation_correct'] else 'FAIL'}` in `eval/results_run6.json`) and lifted overall `run6` keyword and citation rates from `18/20 (90.00%)` to `20/20 (100.00%)` (`improved={r56_kw['improved']}`: `{', '.join(r56_kw['improved_ids'])}`, `regressed={r56_kw['regressed']}`, exact McNemar `p={_fmt_p(r56_kw['p_value'])}`), with `baseline_current_scoring` -> `run6` showing `q18` improved and `0` regressions on keywords (`p={_fmt_p(b2_6_kw['p_value'])}`) and `5/5` unanswerable refusals intact (`p={_fmt_p(b2_6_ref['p_value'])}`).",
+            f"- **CPU end-to-end latency in `run6` & `heldout_run6`**: Between `run5` and `run6`, main 25-question E2E median latency dropped `{run5_vs_run6['e2e_latency_boot_s']['diff_median']:+.3f} s` (`{run5_vs_run6['e2e_latency_boot_s']['median_before']:.3f} s` -> `{run5_vs_run6['e2e_latency_boot_s']['median_after']:.3f} s`, 95% bootstrap CI `[{run5_vs_run6['e2e_latency_boot_s']['ci_low']:+.3f}, {run5_vs_run6['e2e_latency_boot_s']['ci_high']:+.3f}] s`). On the held-out set, all accuracy metrics remained `100.00%` (`7/7` retrieval/keyword/citation, `5/5` refusal) across `heldout_before`, `heldout_after`, and `heldout_run6`, while E2E median latency dropped from `{heldout_before_vs_run6['e2e_latency_boot_s']['median_before']:.3f} s` to `{heldout_before_vs_run6['e2e_latency_boot_s']['median_after']:.3f} s` (`diff={heldout_before_vs_run6['e2e_latency_boot_s']['diff_median']:+.3f} s`, 95% CI `[{heldout_before_vs_run6['e2e_latency_boot_s']['ci_low']:+.3f}, {heldout_before_vs_run6['e2e_latency_boot_s']['ci_high']:+.3f}] s`; `h11`: `{hb_h11['e2e_latency_s']:.3f} s` -> `{ha_h11['e2e_latency_s']:.3f} s` -> `{h6_h11['e2e_latency_s']:.3f} s`, `h12`: `{hb_h12['e2e_latency_s']:.3f} s` -> `{ha_h12['e2e_latency_s']:.3f} s` -> `{h6_h12['e2e_latency_s']:.3f} s`).",
             "",
-            "### What Got Worse (and Which Questions Regressed)",
-            f"- **Main 25-question CPU end-to-end latency (`baseline_current_scoring` -> `run5`)**: Median E2E latency increased by `{base_v2_vs_run5['e2e_latency_boot_s']['diff_median']:+.3f} s` (`{base_v2_vs_run5['e2e_latency_boot_s']['median_before']:.3f} s` -> `{base_v2_vs_run5['e2e_latency_boot_s']['median_after']:.3f} s`, 95% bootstrap CI `[{base_v2_vs_run5['e2e_latency_boot_s']['ci_low']:+.3f}, {base_v2_vs_run5['e2e_latency_boot_s']['ci_high']:+.3f}] s`—consistent with expanding retrieval from `n_results=2` to `n_results=4`).",
-            f"- **Keyword match regressions (`baseline_current_scoring` -> `run5`)**: `{', '.join(b2_kw['improved_ids'])}` improved (`{b2_kw['improved']}/20`), while **`{', '.join(b2_kw['regressed_ids'])}` regressed** (`regressed={b2_kw['regressed']}`), bringing keyword match from `19/20 (95.00%)` in `baseline_current_scoring` and `20/20 (100.00%)` in `run3` down to `19/20` in `run4` (`q04` regressed from `run3`, `p={_fmt_p(r34_kw['p_value'])}`) and `18/20` in `run5` (`q16` regressed from `run4`, `p={_fmt_p(r45_kw['p_value'])}`).",
-            f"  - **`q04` (`run4` & `run5`)**: Both retrieved Page 3 (`retrieval_hit=True`), yet final answer was `\"{r4_q04['final_answer']}\"` (`eval/results_run4.json`) and `\"{r5_q04['final_answer']}\"` (`eval/results_run5.json`, missing `{r5_q04['missing_keywords']}`). Per `docs/failure_analysis.md`, `check_answer_grounding` rejected the draft answer for `unsupported number: 30` because its regex `(?![0-9.])` failed to match `30` inside `\"between 13:00 and 16:30.\"` before the sentence period.",
-            f"  - **`q16` (`run5`)**: Retrieval succeeded (`aurora_observatory_guide.pdf` Pages 1–3, `eval/results_run5.json`), yet final answer was `\"{r5_q16['final_answer']}\"` (missing `{r5_q16['missing_keywords']}`). Runtime logs show `check_answer_grounding` rejected an ungrounded decimal (`unsupported number: 1.5`) when the 3B model generated a number absent from the retrieved `900-second` / `2.4-meter` chunks.",
-            f"- **Unanswerable refusal dip in `run2`/`run3`**: Under `v1` (`run2`) and `v2` (`run3`), `q24` (`Pelagic-8`) failed refusal (`\"{r3_q24['final_answer'][:140]}...\"` in `eval/results_run3.json`), dropping refusal from `5/5` to `4/5` before `check_answer_grounding` (`run4`) and missing-identifier retrieval refusal (`run5`) restored `5/5 (100.00%)`.",
+            "### What Got Worse (and Which Questions Failed in Earlier Runs vs. Run 6)",
+            f"- **Main 25-question CPU latency vs. baseline (`baseline_current_scoring` -> `run6`)**: Even after dropping vs. `run5`, `run6` median E2E latency (`{base_v2_vs_run6['e2e_latency_boot_s']['median_after']:.3f} s`) remains `{base_v2_vs_run6['e2e_latency_boot_s']['diff_median']:+.3f} s` slower than `baseline_current_scoring` (`{base_v2_vs_run6['e2e_latency_boot_s']['median_before']:.3f} s`, 95% CI `[{base_v2_vs_run6['e2e_latency_boot_s']['ci_low']:+.3f}, {base_v2_vs_run6['e2e_latency_boot_s']['ci_high']:+.3f}] s`) because `n_results=4` sends more context than `n_results=2`, and `run6` retrieval median latency ticked up `{run5_vs_run6['retrieval_latency_boot_ms']['diff_median']:+.2f} ms` vs. `run5` (`95% CI [{run5_vs_run6['retrieval_latency_boot_ms']['ci_low']:+.2f}, {run5_vs_run6['retrieval_latency_boot_ms']['ci_high']:+.2f}] ms`).",
+            f"- **Distinction between `q04` (false rejection, now fixed) and `q16` (correct rejection in `run5`)**:",
+            f"  - **`q04` (`run4` & `run5`, false rejection — now fixed in `run6`)**: Both `run4` and `run5` retrieved Page 3 (`retrieval_hit=True`), yet returned `\"{r5_q04['final_answer']}\"` (`eval/results_run4.json`, `eval/results_run5.json`, missing `{r5_q04['missing_keywords']}`). Per `docs/failure_analysis.md`, `check_answer_grounding` falsely rejected `\"30\"` from `\"between 13:00 and 16:30.\"` because `(?![0-9.])` treated the sentence period as a decimal blocker. Fixing the boundary to `(?![0-9]|\\.\\d)` resolved `q04`, which passed all checks in `eval/results_run6.json` (`18`, `Saturday`, Page `3`).",
+            f"  - **`q16` (`run5`, correct rejection of an unsupported number)**: Retrieval succeeded (`aurora_observatory_guide.pdf` Pages 1–3, `eval/results_run5.json`), yet `run5` returned `\"{r5_q16['final_answer']}\"` (missing `{r5_q16['missing_keywords']}`). Runtime logs show `check_answer_grounding` rejected `unsupported number: 1.5`—a **correct rejection**, because `1.5` does not appear in the retrieved `\"900-second exposure\"` text. The grounding check was NOT weakened for `1.5`; in `eval/results_run6.json`, `llama3.2:3b` answered with the supported `900 seconds` text (`Helios-400`, `900`, Pages `1, 2`) and passed.",
+            f"- **Unanswerable refusal dip in `run2`/`run3`**: Under `v1` (`run2`) and `v2` (`run3`), `q24` (`Pelagic-8`) failed refusal (`\"{r3_q24['final_answer'][:140]}...\"` in `eval/results_run3.json`), dropping refusal from `5/5` to `4/5` before `check_answer_grounding` (`run4`) and missing-identifier retrieval refusal (`run5`–`run6`) restored `5/5 (100.00%)`.",
             "",
             "---",
             "",
             "## 6. Statistical Supportability at `n = 25` and `n = 12`",
             "",
             "- **Statistically supportable differences**:",
-            f"  1. **Citation correctness (`baseline_current_scoring` -> `run3` / `run4` / `run5`)**: Going from `0/20` to `18–20/20` gives `18–20` discordant improvements and `0` regressions (`p <= {_fmt_p(b2_cit['p_value'])}`), far below `p = 0.05` despite `n = 20` answerable questions.",
-            f"  2. **Main-set E2E CPU slowdown (`baseline_current_scoring` -> `run3` / `run4` / `run5`)**: All three bootstrap 95% CIs lie strictly above `0` (`[{base_v2_vs_run3['e2e_latency_boot_s']['ci_low']:+.3f}, {base_v2_vs_run3['e2e_latency_boot_s']['ci_high']:+.3f}] s` in `run3`, `[{base_v2_vs_run5['e2e_latency_boot_s']['ci_low']:+.3f}, {base_v2_vs_run5['e2e_latency_boot_s']['ci_high']:+.3f}] s` in `run5`), reflecting real added CPU prompt-processing latency for larger context.",
-            f"  3. **Held-out E2E median latency reduction (`heldout_before` -> `heldout_after`)**: `{heldout_comp['e2e_latency_boot_s']['diff_median']:+.3f} s` with 95% bootstrap CI `[{heldout_comp['e2e_latency_boot_s']['ci_low']:+.3f}, {heldout_comp['e2e_latency_boot_s']['ci_high']:+.3f}] s` (does not cross `0`, driven mainly by skipping Turn-2 generation on `h11`/`h12` plus model caching).",
+            f"  1. **Citation correctness (`baseline_current_scoring` -> `run3` / `run4` / `run5` / `run6`)**: Moving from `0/20` to `18–20/20` yields `18–20` discordant improvements and `0` regressions (`p = {_fmt_p(b2_6_cit['p_value'])}` for `baseline_current_scoring` -> `run6`), far below `p = 0.05`.",
+            f"  2. **E2E latency shifts with strictly non-zero 95% bootstrap CIs**: Main-set E2E latency increased from `baseline_current_scoring` to `run3`–`run6` (`run6` CI `[{base_v2_vs_run6['e2e_latency_boot_s']['ci_low']:+.3f}, {base_v2_vs_run6['e2e_latency_boot_s']['ci_high']:+.3f}] s`) due to `n_results=4` context size; `run5` -> `run6` latency decreased (`{run5_vs_run6['e2e_latency_boot_s']['diff_median']:+.3f} s`, CI `[{run5_vs_run6['e2e_latency_boot_s']['ci_low']:+.3f}, {run5_vs_run6['e2e_latency_boot_s']['ci_high']:+.3f}] s`); and held-out `heldout_before` -> `heldout_run6` decreased (`{heldout_before_vs_run6['e2e_latency_boot_s']['diff_median']:+.3f} s`, CI `[{heldout_before_vs_run6['e2e_latency_boot_s']['ci_low']:+.3f}, {heldout_before_vs_run6['e2e_latency_boot_s']['ci_high']:+.3f}] s`).",
             "- **Not statistically conclusive at `n = 25` (`n = 20` answerable, `n = 5` unanswerable) or `n = 12`**:",
-            f"  1. **Retrieval hit rate (`18/20` -> `20/20`)**: Only `c = 2`, `b = 0` discordant questions (`p = {_fmt_p(b2_ret['p_value'])}`). Wide 95% Wilson CIs overlap (`[69.90%, 97.21%]` vs. `[83.89%, 100.00%]`).",
-            f"  2. **Keyword match changes (`baseline_current_scoring` -> `run5`, `baseline` -> `run2`, `run3` -> `run4` -> `run5`)**: Exact McNemar `p`-values are all `>= 0.50` (`b2_kw`: `p = {_fmt_p(b2_kw['p_value'])}`, `baseline -> run2`: `p = {_fmt_p(v1_kw['p_value'])}`, `run3 -> run4`: `p = {_fmt_p(r34_kw['p_value'])}`, `run4 -> run5`: `p = {_fmt_p(r45_kw['p_value'])}`). Note even a `5/0` split under exact McNemar yields `p = 0.0625 > 0.05` (`n = 5` unanswerable is mathematically too small to reach `p < 0.05`).",
-            f"  3. **Refusal rate (`5/5` -> `4/5` -> `5/5`)**: `0` discordant differences between `baseline_current_scoring` and `run5` (`p = {_fmt_p(b2_ref['p_value'])}`), and a `4/5` 95% Wilson CI spans `[37.55%, 96.38%]`.",
-            f"  4. **Held-out retrieval latency (`{heldout_comp['retrieval_latency_boot_ms']['diff_median']:+.2f} ms`)**: 95% bootstrap CI `[{heldout_comp['retrieval_latency_boot_ms']['ci_low']:+.2f}, {heldout_comp['retrieval_latency_boot_ms']['ci_high']:+.2f}] ms` spans `0`.",
+            f"  1. **Retrieval hit rate (`18/20` -> `20/20`)**: Only `c = 2`, `b = 0` discordant questions (`p = {_fmt_p(b2_6_ret['p_value'])}`). Wide 95% Wilson CIs overlap (`[69.90%, 97.21%]` vs. `[83.89%, 100.00%]`).",
+            f"  2. **Keyword match transitions (`run5` -> `run6`, `baseline_current_scoring` -> `run6`, `run3` -> `run4` -> `run5`)**: Exact McNemar `p`-values are all `>= 0.50` (`run5 -> run6`: `p = {_fmt_p(r56_kw['p_value'])}`, `c = {r56_kw['improved']}`, `b = {r56_kw['regressed']}`; `baseline_current_scoring -> run6`: `p = {_fmt_p(b2_6_kw['p_value'])}`, `c = {b2_6_kw['improved']}`, `b = {b2_6_kw['regressed']}`; `baseline -> run2`: `p = {_fmt_p(v1_kw['p_value'])}`). Note that with `n = 5` unanswerable items or `1–2` flipped questions, exact McNemar cannot fall below `p = 0.05`.",
+            f"  3. **Refusal rate (`5/5` -> `4/5` -> `5/5`)**: `0` discordant differences between `baseline_current_scoring` and `run6` (`p = {_fmt_p(b2_6_ref['p_value'])}`), and a `4/5` 95% Wilson CI spans `[37.55%, 96.38%]`.",
+            f"  4. **Retrieval latency (`baseline_current_scoring` -> `run6`: `{base_v2_vs_run6['retrieval_latency_boot_ms']['diff_median']:+.2f} ms`; `heldout_before` -> `heldout_after`: `{heldout_comp['retrieval_latency_boot_ms']['diff_median']:+.2f} ms`)**: Both 95% bootstrap CIs (`[{base_v2_vs_run6['retrieval_latency_boot_ms']['ci_low']:+.2f}, {base_v2_vs_run6['retrieval_latency_boot_ms']['ci_high']:+.2f}] ms` and `[{heldout_comp['retrieval_latency_boot_ms']['ci_low']:+.2f}, {heldout_comp['retrieval_latency_boot_ms']['ci_high']:+.2f}] ms`) span `0`.",
             "",
             "---",
             "",
@@ -801,6 +859,8 @@ def write_analysis_report(
                 "![Per-question pass/fail heatmap across main 25-question runs](figures/per_question_pass_fail_heatmap.png)",
                 "",
                 "![Question outcomes between baseline_current_scoring and run5](figures/baseline_vs_run5_transitions.png)",
+                "",
+                "![Question outcomes between baseline_current_scoring and run6](figures/baseline_vs_run6_transitions.png)",
                 "",
                 "Generated chart files (relative to `analysis/`): " + ", ".join(f"`figures/{n}`" for n in rel_names) + ".",
                 "",

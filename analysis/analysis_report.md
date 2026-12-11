@@ -1,12 +1,12 @@
 # Evaluation Statistical Analysis Report
 
-This report analyses all 8 recorded evaluation runs stored in `eval/` using only computed numbers from the raw JSON result files and `analysis/stats.py`.
+This report analyses all 10 recorded evaluation runs stored in `eval/` using only computed numbers from the raw JSON result files and `analysis/stats.py`.
 
 ---
 
 ## 1. Run Inventory & Scorer Compatibility
 
-Inspection of JSON schemas, timestamps, and `docs/failure_analysis.md` shows two distinct scorer versions across the 8 recorded runs:
+Inspection of JSON schemas, timestamps, and `docs/failure_analysis.md` shows two distinct scorer versions across the 10 recorded runs:
 
 | Run Name | Results File | Report File | Question Set | Questions (`SF`/`MP`/`UN`) | Scorer Version | `cited_sources` Field |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -16,11 +16,13 @@ Inspection of JSON schemas, timestamps, and `docs/failure_analysis.md` shows two
 | `run3` | `eval/results_run3.json` | `docs/eval_results_run3.md` | `main_25` | 25 (15/5/5) | `v2_sources_line` | Yes |
 | `run4` | `eval/results_run4.json` | `docs/eval_results_run4.md` | `main_25` | 25 (15/5/5) | `v2_sources_line` | Yes |
 | `run5` | `eval/results_run5.json` | `docs/eval_results_run5.md` | `main_25` | 25 (15/5/5) | `v2_sources_line` | Yes |
+| `run6` | `eval/results_run6.json` | `docs/eval_results_run6.md` | `main_25` | 25 (15/5/5) | `v2_sources_line` | Yes |
 | `heldout_before` | `eval/results_heldout_before.json` | `docs/eval_heldout_before.md` | `heldout_12` | 12 (4/3/5) | `v2_sources_line` | Yes |
 | `heldout_after` | `eval/results_heldout_after.json` | `docs/eval_heldout_after.md` | `heldout_12` | 12 (4/3/5) | `v2_sources_line` | Yes |
+| `heldout_run6` | `eval/results_heldout_run6.json` | `docs/eval_heldout_run6.md` | `heldout_12` | 12 (4/3/5) | `v2_sources_line` | Yes |
 
-- **Scorer Compatibility Rule**: `baseline` (`eval/results_baseline.json`) and `run2` (`eval/results.json`) used `v1_prose_page_citations` (no `cited_sources` field; checked `Page N` mentions in prose). `baseline_current_scoring`, `run3`, `run4`, `run5`, `heldout_before`, and `heldout_after` all used `v2_sources_line` (checking the code-generated `Sources: <file> (Page <page>)` line).
-- Accordingly, statistical comparisons never mix `v1` and `v2` scores: **`baseline_current_scoring`** (`eval/results_baseline_current_scoring.json`) serves as the baseline for all `v2_sources_line` runs (`run3`, `run4`, `run5`), `baseline` vs. `run2` are compared only within `v1_prose_page_citations`, and `heldout_before` vs. `heldout_after` are compared on the 12-question held-out set.
+- **Scorer Compatibility Rule**: `baseline` (`eval/results_baseline.json`) and `run2` (`eval/results.json`) used `v1_prose_page_citations` (no `cited_sources` field; checked `Page N` mentions in prose). `baseline_current_scoring`, `run3`, `run4`, `run5`, `run6`, `heldout_before`, `heldout_after`, and `heldout_run6` all used `v2_sources_line` (checking the code-generated `Sources: <file> (Page <page>)` line).
+- Accordingly, statistical comparisons never mix `v1` and `v2` scores: **`baseline_current_scoring`** (`eval/results_baseline_current_scoring.json`) serves as the baseline for all `v2_sources_line` runs (`run3`, `run4`, `run5`, `run6`), `baseline` vs. `run2` are compared only within `v1_prose_page_citations`, and `heldout_before`, `heldout_after`, and `heldout_run6` are compared on the 12-question held-out set.
 
 ---
 
@@ -36,6 +38,7 @@ Inspection of JSON schemas, timestamps, and `docs/failure_analysis.md` shows two
 | `run3` | `v2_sources_line` | 20/20 (100.00%, 95% CI [83.89%, 100.00%]) | 20/20 (100.00%, 95% CI [83.89%, 100.00%]) | 20/20 (100.00%, 95% CI [83.89%, 100.00%]) | 4/5 (80.00%, 95% CI [37.55%, 96.38%]) |
 | `run4` | `v2_sources_line` | 20/20 (100.00%, 95% CI [83.89%, 100.00%]) | 19/20 (95.00%, 95% CI [76.39%, 99.11%]) | 19/20 (95.00%, 95% CI [76.39%, 99.11%]) | 5/5 (100.00%, 95% CI [56.55%, 100.00%]) |
 | `run5` | `v2_sources_line` | 20/20 (100.00%, 95% CI [83.89%, 100.00%]) | 18/20 (90.00%, 95% CI [69.90%, 97.21%]) | 18/20 (90.00%, 95% CI [69.90%, 97.21%]) | 5/5 (100.00%, 95% CI [56.55%, 100.00%]) |
+| `run6` | `v2_sources_line` | 20/20 (100.00%, 95% CI [83.89%, 100.00%]) | 20/20 (100.00%, 95% CI [83.89%, 100.00%]) | 20/20 (100.00%, 95% CI [83.89%, 100.00%]) | 5/5 (100.00%, 95% CI [56.55%, 100.00%]) |
 
 ### Held-Out 12-Question Set (`v2_sources_line`)
 
@@ -43,6 +46,7 @@ Inspection of JSON schemas, timestamps, and `docs/failure_analysis.md` shows two
 | :--- | :--- | :--- | :--- | :--- |
 | `heldout_before` | 7/7 (100.00%, 95% CI [64.57%, 100.00%]) | 7/7 (100.00%, 95% CI [64.57%, 100.00%]) | 7/7 (100.00%, 95% CI [64.57%, 100.00%]) | 5/5 (100.00%, 95% CI [56.55%, 100.00%]) |
 | `heldout_after` | 7/7 (100.00%, 95% CI [64.57%, 100.00%]) | 7/7 (100.00%, 95% CI [64.57%, 100.00%]) | 7/7 (100.00%, 95% CI [64.57%, 100.00%]) | 5/5 (100.00%, 95% CI [56.55%, 100.00%]) |
+| `heldout_run6` | 7/7 (100.00%, 95% CI [64.57%, 100.00%]) | 7/7 (100.00%, 95% CI [64.57%, 100.00%]) | 7/7 (100.00%, 95% CI [64.57%, 100.00%]) | 5/5 (100.00%, 95% CI [56.55%, 100.00%]) |
 
 ---
 
@@ -56,8 +60,10 @@ Inspection of JSON schemas, timestamps, and `docs/failure_analysis.md` shows two
 | `run3` | 21.470 | 28.564 | 17.248 / 31.560 | 2124.43 | 2206.09 | 25 |
 | `run4` | 21.368 | 26.173 | 16.545 / 27.152 | 2079.33 | 2104.55 | 25 |
 | `run5` | 24.645 | 31.148 | 6.322 / 32.306 | 2096.94 | 2125.79 | 25 |
+| `run6` | 17.684 | 21.178 | 4.961 / 28.368 | 2126.17 | 2157.88 | 25 |
 | `heldout_before` | 25.821 | 33.691 | 22.294 / 37.820 | 2098.31 | 2115.80 | 12 |
 | `heldout_after` | 17.483 | 23.482 | 2.723 / 24.820 | 2115.76 | 2193.47 | 12 |
+| `heldout_run6` | 15.124 | 17.621 | 2.063 / 18.544 | 2147.27 | 2196.20 | 12 |
 
 Seeded bootstrap 95% CIs (`n_boot=10000`, `seed=42`) for `median(after) - median(before)` (E2E latency paired by question; retrieval call latency unpaired across raw retrieval calls):
 
@@ -67,9 +73,13 @@ Seeded bootstrap 95% CIs (`n_boot=10000`, `seed=42`) for `median(after) - median
 | `baseline_current_scoring` -> `run3` | `v2_sources_line` | +8.654 s (12.817 -> 21.470) | [+6.723, +10.491] | +2.10 ms | [-13.53, +21.77] |
 | `baseline_current_scoring` -> `run4` | `v2_sources_line` | +8.551 s (12.817 -> 21.368) | [+7.001, +10.349] | -43.00 ms | [-58.98, -26.03] |
 | `baseline_current_scoring` -> `run5` | `v2_sources_line` | +11.828 s (12.817 -> 24.645) | [+9.752, +12.765] | -25.39 ms | [-44.04, -6.00] |
+| `baseline_current_scoring` -> `run6` | `v2_sources_line` | +4.867 s (12.817 -> 17.684) | [+3.063, +5.750] | +3.84 ms | [-20.66, +25.56] |
 | `run3` -> `run4` | `v2_sources_line` | -0.103 s (21.470 -> 21.368) | [-1.528, +1.813] | -45.10 ms | [-60.71, -31.67] |
 | `run4` -> `run5` | `v2_sources_line` | +3.277 s (21.368 -> 24.645) | [+0.748, +4.496] | +17.61 ms | [-1.12, +30.78] |
+| `run5` -> `run6` | `v2_sources_line` | -6.961 s (24.645 -> 17.684) | [-8.329, -5.178] | +29.23 ms | [+7.39, +52.82] |
 | `heldout_before` -> `heldout_after` | `v2_sources_line` | -8.338 s (25.821 -> 17.483) | [-20.436, -4.418] | +17.45 ms | [-20.54, +39.10] |
+| `heldout_after` -> `heldout_run6` | `v2_sources_line` | -2.359 s (17.483 -> 15.124) | [-5.610, +7.145] | +31.51 ms | [+7.31, +75.46] |
+| `heldout_before` -> `heldout_run6` | `v2_sources_line` | -10.697 s (25.821 -> 15.124) | [-13.983, -8.732] | +48.96 ms | [+28.05, +73.00] |
 
 ---
 
@@ -93,6 +103,10 @@ Seeded bootstrap 95% CIs (`n_boot=10000`, `seed=42`) for `median(after) - median
 | `baseline_current_scoring` -> `run5` | `v2_sources_line` | `keyword_match` | 1 (q18) | 2 (q04, q16) | 17 | 1.0000 |
 | `baseline_current_scoring` -> `run5` | `v2_sources_line` | `citation_correct` | 18 (q01, q02, q03, q05, q06, q07, q08, q09, q10, q11, q12, q13, q14, q15, q17, q18, q19, q20) | 0 | 2 | 7.63e-06 |
 | `baseline_current_scoring` -> `run5` | `v2_sources_line` | `refusal_correct` | 0 | 0 | 5 | 1.0000 |
+| `baseline_current_scoring` -> `run6` | `v2_sources_line` | `retrieval_hit` | 2 (q07, q18) | 0 | 18 | 0.5000 |
+| `baseline_current_scoring` -> `run6` | `v2_sources_line` | `keyword_match` | 1 (q18) | 0 | 19 | 1.0000 |
+| `baseline_current_scoring` -> `run6` | `v2_sources_line` | `citation_correct` | 20 (q01, q02, q03, q04, q05, q06, q07, q08, q09, q10, q11, q12, q13, q14, q15, q16, q17, q18, q19, q20) | 0 | 0 | 1.91e-06 |
+| `baseline_current_scoring` -> `run6` | `v2_sources_line` | `refusal_correct` | 0 | 0 | 5 | 1.0000 |
 | `run3` -> `run4` | `v2_sources_line` | `retrieval_hit` | 0 | 0 | 20 | 1.0000 |
 | `run3` -> `run4` | `v2_sources_line` | `keyword_match` | 0 | 1 (q04) | 19 | 1.0000 |
 | `run3` -> `run4` | `v2_sources_line` | `citation_correct` | 0 | 1 (q04) | 19 | 1.0000 |
@@ -101,40 +115,52 @@ Seeded bootstrap 95% CIs (`n_boot=10000`, `seed=42`) for `median(after) - median
 | `run4` -> `run5` | `v2_sources_line` | `keyword_match` | 0 | 1 (q16) | 19 | 1.0000 |
 | `run4` -> `run5` | `v2_sources_line` | `citation_correct` | 0 | 1 (q16) | 19 | 1.0000 |
 | `run4` -> `run5` | `v2_sources_line` | `refusal_correct` | 0 | 0 | 5 | 1.0000 |
+| `run5` -> `run6` | `v2_sources_line` | `retrieval_hit` | 0 | 0 | 20 | 1.0000 |
+| `run5` -> `run6` | `v2_sources_line` | `keyword_match` | 2 (q04, q16) | 0 | 18 | 0.5000 |
+| `run5` -> `run6` | `v2_sources_line` | `citation_correct` | 2 (q04, q16) | 0 | 18 | 0.5000 |
+| `run5` -> `run6` | `v2_sources_line` | `refusal_correct` | 0 | 0 | 5 | 1.0000 |
 | `heldout_before` -> `heldout_after` | `v2_sources_line` | `retrieval_hit` | 0 | 0 | 7 | 1.0000 |
 | `heldout_before` -> `heldout_after` | `v2_sources_line` | `keyword_match` | 0 | 0 | 7 | 1.0000 |
 | `heldout_before` -> `heldout_after` | `v2_sources_line` | `citation_correct` | 0 | 0 | 7 | 1.0000 |
 | `heldout_before` -> `heldout_after` | `v2_sources_line` | `refusal_correct` | 0 | 0 | 5 | 1.0000 |
+| `heldout_after` -> `heldout_run6` | `v2_sources_line` | `retrieval_hit` | 0 | 0 | 7 | 1.0000 |
+| `heldout_after` -> `heldout_run6` | `v2_sources_line` | `keyword_match` | 0 | 0 | 7 | 1.0000 |
+| `heldout_after` -> `heldout_run6` | `v2_sources_line` | `citation_correct` | 0 | 0 | 7 | 1.0000 |
+| `heldout_after` -> `heldout_run6` | `v2_sources_line` | `refusal_correct` | 0 | 0 | 5 | 1.0000 |
+| `heldout_before` -> `heldout_run6` | `v2_sources_line` | `retrieval_hit` | 0 | 0 | 7 | 1.0000 |
+| `heldout_before` -> `heldout_run6` | `v2_sources_line` | `keyword_match` | 0 | 0 | 7 | 1.0000 |
+| `heldout_before` -> `heldout_run6` | `v2_sources_line` | `citation_correct` | 0 | 0 | 7 | 1.0000 |
+| `heldout_before` -> `heldout_run6` | `v2_sources_line` | `refusal_correct` | 0 | 0 | 5 | 1.0000 |
 
 ---
 
 ## 5. Plain-Language Findings: What Improved, What Got Worse, and Why
 
 ### What Improved
-- **Deterministic page citations (`baseline_current_scoring` -> `run3` / `run4` / `run5`)**: Under identical `v2_sources_line` scoring, citation accuracy moved from `0/20` to `20/20` in `run3` (`improved=20`, `regressed=0`, exact McNemar `p=1.91e-06`) and `18/20` in `run5` (`improved=18`, `regressed=0`, `p=7.63e-06`).
-- **Baseline tool-routing misses fixed (`baseline_current_scoring` -> `run5`)**: Questions `q07` and `q18` both moved from retrieval FAIL (`q07` invoked `safe_calculator`, `q18` called no tool in `eval/results_baseline_current_scoring.json`) to PASS in `run3`–`run5` (`retrieval_hit` improved `2`: `q07, q18`, regressed `0`).
-- **Held-out sibling-identifier speedups (`heldout_before` -> `heldout_after`)**: All accuracy metrics stayed at `100.00%` (`7/7` retrieval/keyword/citation, `5/5` refusal), while early missing-identifier refusal cut E2E median latency by `-8.338 s` (`25.821 s` -> `17.483 s`, 95% bootstrap CI `[-20.436, -4.418] s`). On the two sibling-identifier traps, `h11` (`Pelagic-9`) dropped from `28.540 s` to `4.633 s` and `h12` (`Helios-500`) dropped from `27.673 s` to `2.723 s`.
+- **Deterministic page citations (`baseline_current_scoring` -> `run3`..`run6`)**: Under identical `v2_sources_line` scoring, citation accuracy moved from `0/20` to `20/20` in `run3` (`improved=20`, `regressed=0`, exact McNemar `p=1.91e-06`), `18/20` in `run5` (`p=7.63e-06`), and **`20/20` in `run6`** (`improved=20`, `regressed=0`, `p=1.91e-06`).
+- **Baseline tool-routing misses fixed (`baseline_current_scoring` -> `run5` / `run6`)**: Questions `q07` and `q18` both moved from retrieval FAIL (`q07` invoked `safe_calculator`, `q18` called no tool in `eval/results_baseline_current_scoring.json`) to PASS in `run3`–`run6` (`retrieval_hit` improved `2`: `q07, q18`, regressed `0`).
+- **Grounding punctuation fix (`run5` -> `run6`)**: Fixing `check_answer_grounding` so trailing sentence punctuation after numbers/times (such as `"16:30."`) no longer triggers false rejections brought `q04` back to PASS (`PASS` in `eval/results_run6.json`) and lifted overall `run6` keyword and citation rates from `18/20 (90.00%)` to `20/20 (100.00%)` (`improved=2`: `q04, q16`, `regressed=0`, exact McNemar `p=0.5000`), with `baseline_current_scoring` -> `run6` showing `q18` improved and `0` regressions on keywords (`p=1.0000`) and `5/5` unanswerable refusals intact (`p=1.0000`).
+- **CPU end-to-end latency in `run6` & `heldout_run6`**: Between `run5` and `run6`, main 25-question E2E median latency dropped `-6.961 s` (`24.645 s` -> `17.684 s`, 95% bootstrap CI `[-8.329, -5.178] s`). On the held-out set, all accuracy metrics remained `100.00%` (`7/7` retrieval/keyword/citation, `5/5` refusal) across `heldout_before`, `heldout_after`, and `heldout_run6`, while E2E median latency dropped from `25.821 s` to `15.124 s` (`diff=-10.697 s`, 95% CI `[-13.983, -8.732] s`; `h11`: `28.540 s` -> `4.633 s` -> `4.433 s`, `h12`: `27.673 s` -> `2.723 s` -> `2.063 s`).
 
-### What Got Worse (and Which Questions Regressed)
-- **Main 25-question CPU end-to-end latency (`baseline_current_scoring` -> `run5`)**: Median E2E latency increased by `+11.828 s` (`12.817 s` -> `24.645 s`, 95% bootstrap CI `[+9.752, +12.765] s`—consistent with expanding retrieval from `n_results=2` to `n_results=4`).
-- **Keyword match regressions (`baseline_current_scoring` -> `run5`)**: `q18` improved (`1/20`), while **`q04, q16` regressed** (`regressed=2`), bringing keyword match from `19/20 (95.00%)` in `baseline_current_scoring` and `20/20 (100.00%)` in `run3` down to `19/20` in `run4` (`q04` regressed from `run3`, `p=1.0000`) and `18/20` in `run5` (`q16` regressed from `run4`, `p=1.0000`).
-  - **`q04` (`run4` & `run5`)**: Both retrieved Page 3 (`retrieval_hit=True`), yet final answer was `"I could not find this in the uploaded documents."` (`eval/results_run4.json`) and `"I could not find this in the uploaded documents."` (`eval/results_run5.json`, missing `['18', 'Saturday']`). Per `docs/failure_analysis.md`, `check_answer_grounding` rejected the draft answer for `unsupported number: 30` because its regex `(?![0-9.])` failed to match `30` inside `"between 13:00 and 16:30."` before the sentence period.
-  - **`q16` (`run5`)**: Retrieval succeeded (`aurora_observatory_guide.pdf` Pages 1–3, `eval/results_run5.json`), yet final answer was `"I could not find this in the uploaded documents."` (missing `['Helios-400', '900']`). Runtime logs show `check_answer_grounding` rejected an ungrounded decimal (`unsupported number: 1.5`) when the 3B model generated a number absent from the retrieved `900-second` / `2.4-meter` chunks.
-- **Unanswerable refusal dip in `run2`/`run3`**: Under `v1` (`run2`) and `v2` (`run3`), `q24` (`Pelagic-8`) failed refusal (`"The maximum scientific payload weight of the Pelagic-8 glider is not explicitly stated in the provided documents, but the Pelagic-7 glider, ..."` in `eval/results_run3.json`), dropping refusal from `5/5` to `4/5` before `check_answer_grounding` (`run4`) and missing-identifier retrieval refusal (`run5`) restored `5/5 (100.00%)`.
+### What Got Worse (and Which Questions Failed in Earlier Runs vs. Run 6)
+- **Main 25-question CPU latency vs. baseline (`baseline_current_scoring` -> `run6`)**: Even after dropping vs. `run5`, `run6` median E2E latency (`17.684 s`) remains `+4.867 s` slower than `baseline_current_scoring` (`12.817 s`, 95% CI `[+3.063, +5.750] s`) because `n_results=4` sends more context than `n_results=2`, and `run6` retrieval median latency ticked up `+29.23 ms` vs. `run5` (`95% CI [+7.39, +52.82] ms`).
+- **Distinction between `q04` (false rejection, now fixed) and `q16` (correct rejection in `run5`)**:
+  - **`q04` (`run4` & `run5`, false rejection — now fixed in `run6`)**: Both `run4` and `run5` retrieved Page 3 (`retrieval_hit=True`), yet returned `"I could not find this in the uploaded documents."` (`eval/results_run4.json`, `eval/results_run5.json`, missing `['18', 'Saturday']`). Per `docs/failure_analysis.md`, `check_answer_grounding` falsely rejected `"30"` from `"between 13:00 and 16:30."` because `(?![0-9.])` treated the sentence period as a decimal blocker. Fixing the boundary to `(?![0-9]|\.\d)` resolved `q04`, which passed all checks in `eval/results_run6.json` (`18`, `Saturday`, Page `3`).
+  - **`q16` (`run5`, correct rejection of an unsupported number)**: Retrieval succeeded (`aurora_observatory_guide.pdf` Pages 1–3, `eval/results_run5.json`), yet `run5` returned `"I could not find this in the uploaded documents."` (missing `['Helios-400', '900']`). Runtime logs show `check_answer_grounding` rejected `unsupported number: 1.5`—a **correct rejection**, because `1.5` does not appear in the retrieved `"900-second exposure"` text. The grounding check was NOT weakened for `1.5`; in `eval/results_run6.json`, `llama3.2:3b` answered with the supported `900 seconds` text (`Helios-400`, `900`, Pages `1, 2`) and passed.
+- **Unanswerable refusal dip in `run2`/`run3`**: Under `v1` (`run2`) and `v2` (`run3`), `q24` (`Pelagic-8`) failed refusal (`"The maximum scientific payload weight of the Pelagic-8 glider is not explicitly stated in the provided documents, but the Pelagic-7 glider, ..."` in `eval/results_run3.json`), dropping refusal from `5/5` to `4/5` before `check_answer_grounding` (`run4`) and missing-identifier retrieval refusal (`run5`–`run6`) restored `5/5 (100.00%)`.
 
 ---
 
 ## 6. Statistical Supportability at `n = 25` and `n = 12`
 
 - **Statistically supportable differences**:
-  1. **Citation correctness (`baseline_current_scoring` -> `run3` / `run4` / `run5`)**: Going from `0/20` to `18–20/20` gives `18–20` discordant improvements and `0` regressions (`p <= 7.63e-06`), far below `p = 0.05` despite `n = 20` answerable questions.
-  2. **Main-set E2E CPU slowdown (`baseline_current_scoring` -> `run3` / `run4` / `run5`)**: All three bootstrap 95% CIs lie strictly above `0` (`[+6.723, +10.491] s` in `run3`, `[+9.752, +12.765] s` in `run5`), reflecting real added CPU prompt-processing latency for larger context.
-  3. **Held-out E2E median latency reduction (`heldout_before` -> `heldout_after`)**: `-8.338 s` with 95% bootstrap CI `[-20.436, -4.418] s` (does not cross `0`, driven mainly by skipping Turn-2 generation on `h11`/`h12` plus model caching).
+  1. **Citation correctness (`baseline_current_scoring` -> `run3` / `run4` / `run5` / `run6`)**: Moving from `0/20` to `18–20/20` yields `18–20` discordant improvements and `0` regressions (`p = 1.91e-06` for `baseline_current_scoring` -> `run6`), far below `p = 0.05`.
+  2. **E2E latency shifts with strictly non-zero 95% bootstrap CIs**: Main-set E2E latency increased from `baseline_current_scoring` to `run3`–`run6` (`run6` CI `[+3.063, +5.750] s`) due to `n_results=4` context size; `run5` -> `run6` latency decreased (`-6.961 s`, CI `[-8.329, -5.178] s`); and held-out `heldout_before` -> `heldout_run6` decreased (`-10.697 s`, CI `[-13.983, -8.732] s`).
 - **Not statistically conclusive at `n = 25` (`n = 20` answerable, `n = 5` unanswerable) or `n = 12`**:
   1. **Retrieval hit rate (`18/20` -> `20/20`)**: Only `c = 2`, `b = 0` discordant questions (`p = 0.5000`). Wide 95% Wilson CIs overlap (`[69.90%, 97.21%]` vs. `[83.89%, 100.00%]`).
-  2. **Keyword match changes (`baseline_current_scoring` -> `run5`, `baseline` -> `run2`, `run3` -> `run4` -> `run5`)**: Exact McNemar `p`-values are all `>= 0.50` (`b2_kw`: `p = 1.0000`, `baseline -> run2`: `p = 0.5000`, `run3 -> run4`: `p = 1.0000`, `run4 -> run5`: `p = 1.0000`). Note even a `5/0` split under exact McNemar yields `p = 0.0625 > 0.05` (`n = 5` unanswerable is mathematically too small to reach `p < 0.05`).
-  3. **Refusal rate (`5/5` -> `4/5` -> `5/5`)**: `0` discordant differences between `baseline_current_scoring` and `run5` (`p = 1.0000`), and a `4/5` 95% Wilson CI spans `[37.55%, 96.38%]`.
-  4. **Held-out retrieval latency (`+17.45 ms`)**: 95% bootstrap CI `[-20.54, +39.10] ms` spans `0`.
+  2. **Keyword match transitions (`run5` -> `run6`, `baseline_current_scoring` -> `run6`, `run3` -> `run4` -> `run5`)**: Exact McNemar `p`-values are all `>= 0.50` (`run5 -> run6`: `p = 0.5000`, `c = 2`, `b = 0`; `baseline_current_scoring -> run6`: `p = 1.0000`, `c = 1`, `b = 0`; `baseline -> run2`: `p = 0.5000`). Note that with `n = 5` unanswerable items or `1–2` flipped questions, exact McNemar cannot fall below `p = 0.05`.
+  3. **Refusal rate (`5/5` -> `4/5` -> `5/5`)**: `0` discordant differences between `baseline_current_scoring` and `run6` (`p = 1.0000`), and a `4/5` 95% Wilson CI spans `[37.55%, 96.38%]`.
+  4. **Retrieval latency (`baseline_current_scoring` -> `run6`: `+3.84 ms`; `heldout_before` -> `heldout_after`: `+17.45 ms`)**: Both 95% bootstrap CIs (`[-20.66, +25.56] ms` and `[-20.54, +39.10] ms`) span `0`.
 
 ---
 
@@ -157,4 +183,6 @@ Seeded bootstrap 95% CIs (`n_boot=10000`, `seed=42`) for `median(after) - median
 
 ![Question outcomes between baseline_current_scoring and run5](figures/baseline_vs_run5_transitions.png)
 
-Generated chart files (relative to `analysis/`): `figures/rates_by_run_wilson_ci.png`, `figures/latency_distributions_by_run.png`, `figures/per_question_pass_fail_heatmap.png`, `figures/baseline_vs_run5_transitions.png`.
+![Question outcomes between baseline_current_scoring and run6](figures/baseline_vs_run6_transitions.png)
+
+Generated chart files (relative to `analysis/`): `figures/rates_by_run_wilson_ci.png`, `figures/latency_distributions_by_run.png`, `figures/per_question_pass_fail_heatmap.png`, `figures/baseline_vs_run5_transitions.png`, `figures/baseline_vs_run6_transitions.png`.

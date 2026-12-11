@@ -140,7 +140,9 @@ def run_agent(user_query: str) -> str:
             if retrieved_snippets:
                 grounded, reason = check_answer_grounding(raw_answer, retrieved_snippets)
                 if not grounded:
-                    logging.warning(f"Grounding check rejected answer ({reason}); returning refusal.")
+                    logging.warning(
+                        f"Grounding check rejected answer ({reason}); draft={raw_answer!r}; returning refusal."
+                    )
                     final_answer = REFUSAL_ANSWER
                     print(f"🤖 Agent: {final_answer}\n")
                     logging.info(f"Final Answer: {final_answer}")

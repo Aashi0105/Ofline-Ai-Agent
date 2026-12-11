@@ -47,53 +47,55 @@ flowchart TD
 
 ### Main 25-Question Benchmark Across All Runs
 
-| Metric | Baseline | Baseline (Current Scorer) | Run 2 (Retrieval + Prompt) | Run 3 (Deterministic Citations) | Run 4 (Grounding + Latency Safe Defaults) | Run 5 (Top-10 Rerank + Identifier Refusal) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Retrieval Hit Rate (Answerable)** | 18/20 (90.00%) | 18/20 (90.00%) | 20/20 (100.00%) | 20/20 (100.00%) | 20/20 (100.00%) | 20/20 (100.00%) |
-| - Single-Fact Retrieval Hit Rate | 14/15 (93.33%) | 14/15 (93.33%) | 15/15 (100.00%) | 15/15 (100.00%) | 15/15 (100.00%) | 15/15 (100.00%) |
-| - Multi-Page Retrieval Hit Rate | 4/5 (80.00%) | 4/5 (80.00%) | 5/5 (100.00%) | 5/5 (100.00%) | 5/5 (100.00%) | 5/5 (100.00%) |
-| **Answer Keyword Match Rate (Answerable)** | 18/20 (90.00%) | 19/20 (95.00%) | 20/20 (100.00%) | 20/20 (100.00%) | 19/20 (95.00%) | 18/20 (90.00%) |
-| - Single-Fact Keyword Match Rate | 14/15 (93.33%) | 15/15 (100.00%) | 15/15 (100.00%) | 15/15 (100.00%) | 14/15 (93.33%) | 14/15 (93.33%) |
-| - Multi-Page Keyword Match Rate | 4/5 (80.00%) | 4/5 (80.00%) | 5/5 (100.00%) | 5/5 (100.00%) | 5/5 (100.00%) | 4/5 (80.00%) |
-| **Citation Page Correctness (Answerable)** | 0/20 (0.00%) | 0/20 (0.00%) | 0/20 (0.00%) | 20/20 (100.00%) | 19/20 (95.00%) | 18/20 (90.00%) |
-| - Single-Fact Citation Correctness | 0/15 (0.00%) | 0/15 (0.00%) | 0/15 (0.00%) | 15/15 (100.00%) | 14/15 (93.33%) | 14/15 (93.33%) |
-| - Multi-Page Citation Correctness | 0/5 (0.00%) | 0/5 (0.00%) | 0/5 (0.00%) | 5/5 (100.00%) | 5/5 (100.00%) | 4/5 (80.00%) |
-| **Refusal Correctness (Unanswerable)** | 5/5 (100.00%) | 5/5 (100.00%) | 4/5 (80.00%) | 4/5 (80.00%) | 5/5 (100.00%) | 5/5 (100.00%) |
-| **Retrieval Latency p50** | 2114.47 ms | 2122.33 ms | 2110.75 ms | 2124.43 ms | 2079.33 ms | 2096.94 ms |
-| **Retrieval Latency p95** | 2172.60 ms | 2196.15 ms | 2195.41 ms | 2206.09 ms | 2104.55 ms | 2125.79 ms |
-| **End-to-End Latency p50** | 14.622 s | 12.817 s | 22.409 s | 21.470 s | 21.368 s | 24.645 s |
-| **End-to-End Latency p95** | 20.644 s | 21.262 s | 28.848 s | 28.564 s | 26.173 s | 31.148 s |
+| Metric | Baseline | Baseline (Current Scorer) | Run 2 (Retrieval + Prompt) | Run 3 (Deterministic Citations) | Run 4 (Grounding + Latency Safe Defaults) | Run 5 (Top-10 Rerank + Identifier Refusal) | Run 6 (Grounding Punctuation Fix) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Retrieval Hit Rate (Answerable, n=20)** | 18/20 (90.00%) | 18/20 (90.00%) | 20/20 (100.00%) | 20/20 (100.00%) | 20/20 (100.00%) | 20/20 (100.00%) | 20/20 (100.00%) |
+| - Single-Fact Retrieval Hit Rate (n=15) | 14/15 (93.33%) | 14/15 (93.33%) | 15/15 (100.00%) | 15/15 (100.00%) | 15/15 (100.00%) | 15/15 (100.00%) | 15/15 (100.00%) |
+| - Multi-Page Retrieval Hit Rate (n=5) | 4/5 (80.00%) | 4/5 (80.00%) | 5/5 (100.00%) | 5/5 (100.00%) | 5/5 (100.00%) | 5/5 (100.00%) | 5/5 (100.00%) |
+| **Answer Keyword Match Rate (Answerable, n=20)** | 18/20 (90.00%) | 19/20 (95.00%) | 20/20 (100.00%) | 20/20 (100.00%) | 19/20 (95.00%) | 18/20 (90.00%) | 20/20 (100.00%) |
+| - Single-Fact Keyword Match Rate (n=15) | 14/15 (93.33%) | 15/15 (100.00%) | 15/15 (100.00%) | 15/15 (100.00%) | 14/15 (93.33%) | 14/15 (93.33%) | 15/15 (100.00%) |
+| - Multi-Page Keyword Match Rate (n=5) | 4/5 (80.00%) | 4/5 (80.00%) | 5/5 (100.00%) | 5/5 (100.00%) | 5/5 (100.00%) | 4/5 (80.00%) | 5/5 (100.00%) |
+| **Citation Page Correctness (Answerable, n=20)** | 0/20 (0.00%) | 0/20 (0.00%) | 0/20 (0.00%) | 20/20 (100.00%) | 19/20 (95.00%) | 18/20 (90.00%) | 20/20 (100.00%) |
+| - Single-Fact Citation Correctness (n=15) | 0/15 (0.00%) | 0/15 (0.00%) | 0/15 (0.00%) | 15/15 (100.00%) | 14/15 (93.33%) | 14/15 (93.33%) | 15/15 (100.00%) |
+| - Multi-Page Citation Correctness (n=5) | 0/5 (0.00%) | 0/5 (0.00%) | 0/5 (0.00%) | 5/5 (100.00%) | 5/5 (100.00%) | 4/5 (80.00%) | 5/5 (100.00%) |
+| **Refusal Correctness (Unanswerable, n=5)** | 5/5 (100.00%) | 5/5 (100.00%) | 4/5 (80.00%) | 4/5 (80.00%) | 5/5 (100.00%) | 5/5 (100.00%) | 5/5 (100.00%) |
+| **Retrieval Latency p50 (calls)** | 2114.47 ms (n=23) | 2122.33 ms (n=23) | 2110.75 ms (n=25) | 2124.43 ms (n=25) | 2079.33 ms (n=25) | 2096.94 ms (n=25) | 2126.17 ms (n=25) |
+| **Retrieval Latency p95 (calls)** | 2172.60 ms (n=23) | 2196.15 ms (n=23) | 2195.41 ms (n=25) | 2206.09 ms (n=25) | 2104.55 ms (n=25) | 2125.79 ms (n=25) | 2157.88 ms (n=25) |
+| **End-to-End Latency p50 (n=25)** | 14.622 s | 12.817 s | 22.409 s | 21.470 s | 21.368 s | 24.645 s | 17.684 s |
+| **End-to-End Latency p95 (n=25)** | 20.644 s | 21.262 s | 28.848 s | 28.564 s | 26.173 s | 31.148 s | 21.178 s |
 
-Reports: [Baseline](docs/eval_results_baseline.md) (`eval/results_baseline.json`), [Baseline Current Scorer](docs/eval_results_baseline_current_scoring.md) (`eval/results_baseline_current_scoring.json`), [Run 2](docs/eval_results.md) (`eval/results.json`), [Run 3](docs/eval_results_run3.md) (`eval/results_run3.json`), [Run 4](docs/eval_results_run4.md) (`eval/results_run4.json`), [Run 5](docs/eval_results_run5.md) (`eval/results_run5.json`).
+Caveat: q16 failed in run 5 and passed in run 6 although the code change did not target it, and median end-to-end latency differed by about 7 seconds between runs 5 and 6 with no relevant code change. Model output and timing vary between runs, so differences of one or two questions on a 25-question set are not conclusive. A repeat-run variance study is planned.
 
-### Held-Out Set (12 Questions): Before vs. After Run 5 Changes
+Reports: [Baseline](docs/eval_results_baseline.md) (`eval/results_baseline.json`), [Baseline Current Scorer](docs/eval_results_baseline_current_scoring.md) (`eval/results_baseline_current_scoring.json`), [Run 2](docs/eval_results.md) (`eval/results.json`), [Run 3](docs/eval_results_run3.md) (`eval/results_run3.json`), [Run 4](docs/eval_results_run4.md) (`eval/results_run4.json`), [Run 5](docs/eval_results_run5.md) (`eval/results_run5.json`), [Run 6](docs/eval_results_run6.md) (`eval/results_run6.json`).
 
-| Metric | Held-Out Before | Held-Out After |
-| :--- | :--- | :--- |
-| **Retrieval Hit Rate (Answerable)** | 7/7 (100.00%) | 7/7 (100.00%) |
-| - Single-Fact Retrieval Hit Rate | 4/4 (100.00%) | 4/4 (100.00%) |
-| - Multi-Page Retrieval Hit Rate | 3/3 (100.00%) | 3/3 (100.00%) |
-| **Answer Keyword Match Rate (Answerable)** | 7/7 (100.00%) | 7/7 (100.00%) |
-| - Single-Fact Keyword Match Rate | 4/4 (100.00%) | 4/4 (100.00%) |
-| - Multi-Page Keyword Match Rate | 3/3 (100.00%) | 3/3 (100.00%) |
-| **Citation Page Correctness (Answerable)** | 7/7 (100.00%) | 7/7 (100.00%) |
-| - Single-Fact Citation Correctness | 4/4 (100.00%) | 4/4 (100.00%) |
-| - Multi-Page Citation Correctness | 3/3 (100.00%) | 3/3 (100.00%) |
-| **Refusal Correctness (Unanswerable)** | 5/5 (100.00%) | 5/5 (100.00%) |
-| **Retrieval Latency p50** | 2098.31 ms | 2115.76 ms |
-| **Retrieval Latency p95** | 2115.80 ms | 2193.47 ms |
-| **End-to-End Latency p50** | 25.821 s | 17.483 s |
-| **End-to-End Latency p95** | 33.691 s | 23.482 s |
+### Held-Out Set (12 Questions): Before, After Run 5 Changes, and Run 6
 
-Reports: [Held-Out Before](docs/eval_heldout_before.md) (`eval/results_heldout_before.json`), [Held-Out After](docs/eval_heldout_after.md) (`eval/results_heldout_after.json`).
+| Metric | Held-Out Before | Held-Out After | Held-Out Run 6 |
+| :--- | :--- | :--- | :--- |
+| **Retrieval Hit Rate (Answerable, n=7)** | 7/7 (100.00%) | 7/7 (100.00%) | 7/7 (100.00%) |
+| - Single-Fact Retrieval Hit Rate (n=4) | 4/4 (100.00%) | 4/4 (100.00%) | 4/4 (100.00%) |
+| - Multi-Page Retrieval Hit Rate (n=3) | 3/3 (100.00%) | 3/3 (100.00%) | 3/3 (100.00%) |
+| **Answer Keyword Match Rate (Answerable, n=7)** | 7/7 (100.00%) | 7/7 (100.00%) | 7/7 (100.00%) |
+| - Single-Fact Keyword Match Rate (n=4) | 4/4 (100.00%) | 4/4 (100.00%) | 4/4 (100.00%) |
+| - Multi-Page Keyword Match Rate (n=3) | 3/3 (100.00%) | 3/3 (100.00%) | 3/3 (100.00%) |
+| **Citation Page Correctness (Answerable, n=7)** | 7/7 (100.00%) | 7/7 (100.00%) | 7/7 (100.00%) |
+| - Single-Fact Citation Correctness (n=4) | 4/4 (100.00%) | 4/4 (100.00%) | 4/4 (100.00%) |
+| - Multi-Page Citation Correctness (n=3) | 3/3 (100.00%) | 3/3 (100.00%) | 3/3 (100.00%) |
+| **Refusal Correctness (Unanswerable, n=5)** | 5/5 (100.00%) | 5/5 (100.00%) | 5/5 (100.00%) |
+| **Retrieval Latency p50 (n=12 calls)** | 2098.31 ms | 2115.76 ms | 2147.27 ms |
+| **Retrieval Latency p95 (n=12 calls)** | 2115.80 ms | 2193.47 ms | 2196.20 ms |
+| **End-to-End Latency p50 (n=12)** | 25.821 s | 17.483 s | 15.124 s |
+| **End-to-End Latency p95 (n=12)** | 33.691 s | 23.482 s | 17.621 s |
+
+Reports: [Held-Out Before](docs/eval_heldout_before.md) (`eval/results_heldout_before.json`), [Held-Out After](docs/eval_heldout_after.md) (`eval/results_heldout_after.json`), [Held-Out Run 6](docs/eval_heldout_run6.md) (`eval/results_heldout_run6.json`).
 
 ### What I learned
 
 Detailed per-question failure traces and root-cause categories are documented in [docs/failure_analysis.md](docs/failure_analysis.md).
 
-- **What improved**: Raising `n_results` from `2` to `4` with `0.60` distance filtering and near-duplicate removal lifted Retrieval Hit Rate from `18/20 (90.00%)` to `20/20 (100.00%)`. Appending `Sources:` in code fixed Citation Correctness from `0/20 (0.00%)` to `20/20 (100.00%)` in Run 3 (`18/20` in Run 5, `7/7` on Held-Out). Deterministic grounding checks (`Run 4`) and missing-identifier retrieval refusal (`Run 5`) restored Refusal Correctness to `5/5 (100.00%)` while avoiding wasted LLM synthesis calls on missing identifiers (`q24`: `6.322 s`; Held-Out `h11`: `28.540 s` → `4.633 s`, `h12`: `27.673 s` → `2.723 s`; Held-Out `E2E p50`: `25.821 s` → `17.483 s`).
-- **What got worse**: Expanding retrieval context (`n_results=4`) slowed CPU end-to-end latency on the 25-question set compared to Baseline (`14.622 s` `p50` / `20.644 s` `p95` vs. `21.368 s`–`24.645 s` `p50` / `26.173 s`–`31.148 s` `p95`), and Run 5 retrieval latency ticked up slightly vs. Held-Out Before (`2098.31 ms` → `2115.76 ms` `p50`, `2115.80 ms` → `2193.47 ms` `p95`). Additionally, strict numeric grounding checks caused false refusals when `llama3.2:3b` generated unprinted/converted numbers or hit the `"16:30."` period regex bug (`q04` in Run 4 & Run 5; `q16` in Run 5), lowering 25-question Keyword Match and Citation Correctness from `20/20 (100.00%)` (Run 3) to `19/20 (95.00%)` (Run 4) and `18/20 (90.00%)` (Run 5).
-- **What the small 3B model cannot do reliably**: `llama3.2:3b` scored `0/20 (0.00%)` when asked to write page citations itself, emitted occasional malformed tool JSON (`q14`) or wrong/skipped tool calls (`q07`, `q18`) before prompt tightening, hallucinated across near-matching entities (`Pelagic-7` specs attributed to `Pelagic-8` on `q24` in Runs 2–3), and sometimes converted or misstated numbers that failed deterministic grounding (`q04`, `q16`).
+- **What improved**: Raising `n_results` from `2` to `4` with `0.60` distance filtering and near-duplicate removal lifted Retrieval Hit Rate from `18/20 (90.00%)` in Baseline to `20/20 (100.00%)` in Runs 2–6 (and `7/7` in Held-Out Before, After, and Run 6) on this 4-PDF synthetic set. Appending `Sources:` in code improved Citation Correctness from `0/20 (0.00%)` in Baseline–Run 2 to `20/20 (100.00%)` in Runs 3 and 6 (`19/20` in Run 4, `18/20` in Run 5, and `7/7` in Held-Out Before, After, and Run 6). Deterministic grounding checks (`Run 4`) and missing-identifier retrieval refusal (`Run 5`) brought Refusal Correctness back to `5/5 (100.00%)` in Runs 4–6 and all three Held-Out runs while skipping unnecessary LLM synthesis on missing identifiers (`q24`: `6.322 s` in Run 5, `4.961 s` in Run 6; Held-Out `h11`: `28.540 s` → `4.633 s` → `4.433 s`, `h12`: `27.673 s` → `2.723 s` → `2.063 s`; Held-Out `E2E p50`: `25.821 s` → `17.483 s` → `15.124 s`).
+- **What got worse**: Expanding retrieval context (`n_results=4`) slowed CPU end-to-end latency on the 25-question set compared to Baseline (`14.622 s` `p50` / `20.644 s` `p95` vs. `17.684 s`–`24.645 s` `p50` / `21.178 s`–`31.148 s` `p95`), and Run 6 retrieval latency ticked up slightly vs. Run 5 (`2096.94 ms` → `2126.17 ms` `p50`, `2125.79 ms` → `2157.88 ms` `p95`) and vs. Held-Out Before (`2098.31 ms` → `2147.27 ms` `p50`, `2115.80 ms` → `2196.20 ms` `p95`). Additionally, strict numeric grounding caused a false rejection on `q04` in Run 4 & Run 5 due to trailing punctuation (`"16:30."` blocking `"30"`, now fixed in Run 6), while `q16` in Run 5 was a correct rejection of an unsupported number (`"1.5"` vs. `900` seconds in the text), lowering 25-question Keyword Match and Citation Correctness from `20/20 (100.00%)` (Run 3) to `19/20 (95.00%)` (Run 4) and `18/20 (90.00%)` (Run 5) before both passed in Run 6.
+- **What the small 3B model cannot do reliably**: `llama3.2:3b` scored `0/20 (0.00%)` when asked to write page citations itself, emitted occasional malformed tool JSON (`q14`) or wrong/skipped tool calls (`q07`, `q18`) before prompt tightening, hallucinated across near-matching entities (`Pelagic-7` specs attributed to `Pelagic-8` on `q24` in Runs 2–3), and sometimes converted or misstated numbers that failed deterministic grounding (such as `q16` in Run 5, where it wrote `"1.5"` instead of `900` seconds).
 
 ---
 
@@ -198,8 +200,9 @@ Ofline-Ai-Agent/
 ## Limitations
 
 - **Small evaluation sets & short synthetic corpus**: Benchmarks cover `25` main questions and `12` held-out questions across `4` synthetic 3-page PDFs (`12` pages / `12` chunks), so single-question differences (`4–5 pp` overall, `20 pp` on 5-question subsets) are not statistically conclusive and do not represent noisy multi-hundred-page PDFs.
-- **Small 3B model & CPU-only latency**: `llama3.2:3b` relies on deterministic code guardrails for `Sources:` citations, grounding verification, and missing-identifier refusals, and runs at `24.645 s` (`p50`) / `31.148 s` (`p95`) end-to-end on the 25-question set (`17.483 s` `p50` / `23.482 s` `p95` on the 12-question held-out set) on CPU.
-- **Strict grounding regex sensitivity**: `check_answer_grounding` stops hallucinated numbers/entities, but produced false refusals on `q04` (`Run 4` and `Run 5`, `"30"` vs. `"16:30."`) and `q16` (`Run 5`, `"1.5"` vs. `"900-second"`) when the 3B model paraphrased values or hit sentence-period boundaries (detailed in [docs/failure_analysis.md](docs/failure_analysis.md)).
+- **Small 3B model & CPU-only latency**: `llama3.2:3b` relies on deterministic code guardrails for `Sources:` citations, grounding verification, and missing-identifier refusals, and runs at `17.684 s`–`24.645 s` (`p50`) / `21.178 s`–`31.148 s` (`p95`) end-to-end across Runs 5–6 on the 25-question set (`15.124 s`–`17.483 s` `p50` / `17.621 s`–`23.482 s` `p95` on the 12-question held-out set) on CPU.
+- **Strict grounding regex sensitivity**: `check_answer_grounding` stops hallucinated numbers/entities; `q04` in `Run 4` and `Run 5` was a false rejection caused by trailing punctuation (`"16:30."` blocking `"30"`, fixed in `Run 6`), whereas `q16` in `Run 5` was a correct rejection of an unsupported number (`"1.5"` when the document states `900` seconds) (detailed in [docs/failure_analysis.md](docs/failure_analysis.md)).
+- **Local logging of rejected drafts**: Rejected answer drafts are written to `logs/agent.log`, which stays on your machine and is excluded from git; it can contain text from your documents, and there is no setting to turn file logging off, so delete `logs/agent.log` if that matters.
 
 ---
 

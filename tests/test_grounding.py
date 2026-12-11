@@ -105,3 +105,111 @@ def test_retrieve_documents_caps_chunk_length(monkeypatch: pytest.MonkeyPatch) -
 
     assert len(items) == 1
     assert len(items[0]["snippet"]) == 120
+
+
+def test_grounding_check_allows_trailing_punctuation_and_time_formats() -> None:
+    snippets = [
+        "Public educational tours are strictly limited to 18 visitors per group and "
+        "run exclusively on Saturday afternoons between 13:00 and 16:30. "
+        "Opens at 9:00 and closes at 17:00."
+    ]
+    answer = "Tours allow 18 visitors on Saturday between 13:00 and 16:30, starting at 09:00."
+    ok, reason = tools.check_answer_grounding(answer, snippets, enabled=True)
+    assert ok is True, reason
+
+
+@pytest.mark.parametrize(
+    "snippet,answer",
+    [
+        ("Mount Veridian sits at (3,420) meters elevation.", "It sits at 3420 meters elevation."),
+        ("Voltage bus: 800 volts; reserve [72] hours.", "It uses 800 volts and 72 hours reserve."),
+        ('Max pressure: "110" bar, freq: 12.0 kHz.', "Tested at 110 bar with a 12.0kHz beacon."),
+        ("LED emits at 650 NM wavelength.", "Carry a 650nm LED headlamp."),
+        ("Mirror diameter is 2.4 m.", "Mirror diameter is 2.4m."),
+    ],
+)
+def test_grounding_check_normalizes_punctuation_commas_units_and_case(
+    snippet: str, answer: str
+) -> None:
+    ok, reason = tools.check_answer_grounding(answer, [snippet], enabled=True)
+    assert ok is True, reason
+
+
+@pytest.mark.parametrize(
+    "snippet,answer,expected_fragment",
+    [
+        (
+            "Calibration dark frames must be acquired with a 900-second exposure.",
+            "Exposure time is 1.5 minutes.",
+            "1.5",
+        ),
+        (
+            "Primary mirror diameter is 2.4 meters.",
+            "Primary mirror diameter is 2.45 meters.",
+            "2.45",
+        ),
+        (
+            "Acoustic beacon frequency is 2.45 kHz.",
+            "Frequency is 2.4 kHz.",
+            "2.4",
+        ),
+        (
+            "Battery lasts 300 days.",
+            "Battery lasts 30 days.",
+            "30",
+        ),
+        (
+            "Pelagic-7 underwater glider weighs 64 kg.",
+            "The Pelagic-8 glider weighs 64 kg.",
+            "Pelagic-8",
+        ),
+    ],
+)
+def test_grounding_check_negative_cases_still_rejected(
+    snippet: str, answer: str, expected_fragment: str
+) -> None:
+    ok, reason = tools.check_answer_grounding(answer, [snippet], enabled=True)
+    assert ok is False
+    assert expected_fragment in reason
+
+
+def test_agent_loop_logs_rejected_draft_and_unsupported_token(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    # Tool result contains Pelagic-7 only (without mentioning Pelagic-8 in question)
+    # so the draft answer containing an unsupported number reaches grounding check.
+    monkeypatch.setattr(
+        agent,
+        "search_documents",
+        lambda q: "Content: Pelagic-7 battery pack provides 140 days endurance.\n(Source: pelagic.pdf, Page 3)",
+    )
+    responses = [
+        {
+            "message": {
+                "role": "assistant",
+                "tool_calls": [
+                    {
+                        "function": {
+                            "name": "search_documents",
+                            "arguments": {"query": "battery pack endurance"},
+                        }
+                    }
+                ],
+            }
+        },
+        {
+            "message": {
+                "role": "assistant",
+                "content": "The battery lasts 999 days.",
+            }
+        },
+    ]
+    monkeypatch.setattr(agent.ollama, "chat", lambda **kwargs: responses.pop(0))
+
+    with caplog.at_level(logging.WARNING):
+        answer = agent.run_agent("How long does the battery last?")
+
+    assert answer == "I could not find this in the uploaded documents."
+    log_text = "\n".join(rec.message for rec in caplog.records)
+    assert "999" in log_text
+    assert "The battery lasts 999 days." in log_text
