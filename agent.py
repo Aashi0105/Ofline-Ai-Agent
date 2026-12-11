@@ -18,6 +18,7 @@ from tools import (
     extract_snippets_from_observation,
     extract_sources_from_observation,
     find_missing_identifiers,
+    get_chat_options,
     get_chroma_collection,
     inspect_dataset,
     safe_calculator,
@@ -81,7 +82,7 @@ def run_agent(user_query: str) -> str:
             messages=messages,
             tools=tools_schema,
             keep_alive=OLLAMA_KEEP_ALIVE,
-            options={"num_predict": MAX_TOKENS},
+            options=get_chat_options(MAX_TOKENS),
         )
         assistant_message = response['message']
         messages.append(assistant_message)

@@ -1,0 +1,12 @@
+{
+  "condition": "B",
+  "warmup_start": "2026-12-11T11:07:22.316831+05:30",
+  "warmup_end": "2026-12-11T11:07:23.789822+05:30",
+  "options_used": {
+    "num_predict": 256,
+    "temperature": 0.0,
+    "seed": 42
+  },
+  "keep_alive": "10m",
+  "reply_preview": "OK."
+}

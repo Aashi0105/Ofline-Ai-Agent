@@ -44,6 +44,20 @@ OLLAMA_KEEP_ALIVE = os.environ.get("OLLAMA_KEEP_ALIVE", "10m")
 MAX_CHUNK_CHARS = int(os.environ.get("RAG_MAX_CHUNK_CHARS", "600"))
 MAX_TOKENS = int(os.environ.get("RAG_MAX_TOKENS", "256"))
 
+
+def get_chat_options(max_tokens: int | None = None) -> dict[str, Any]:
+    """Return Ollama chat generation options, passing RAG_TEMPERATURE/RAG_SEED only when set."""
+    options: dict[str, Any] = {
+        "num_predict": MAX_TOKENS if max_tokens is None else max_tokens,
+    }
+    raw_temp = os.environ.get("RAG_TEMPERATURE", "").strip()
+    if raw_temp != "":
+        options["temperature"] = float(raw_temp)
+    raw_seed = os.environ.get("RAG_SEED", "").strip()
+    if raw_seed != "":
+        options["seed"] = int(raw_seed)
+    return options
+
 SYSTEM_PROMPT = (
     "You are a helpful offline AI assistant. Use tools ONLY when needed: "
     "use `safe_calculator` for arithmetic with numbers, `inspect_dataset` for CSV files "

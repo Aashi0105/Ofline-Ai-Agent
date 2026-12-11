@@ -164,3 +164,41 @@ def bootstrap_median_diff_ci(
         "ci_low": ci_low,
         "ci_high": ci_high,
     }
+
+
+def summarize_repeats(values: Sequence[float]) -> dict[str, Any]:
+    """Compute n, mean, sample std (ddof=1), min, max, and range across repeat runs."""
+    arr = np.asarray(values, dtype=float)
+    n = int(arr.size)
+    if n == 0:
+        raise ValueError("values must not be empty.")
+    mean = float(np.mean(arr))
+    std_sample = float(np.std(arr, ddof=1)) if n > 1 else 0.0
+    v_min = float(np.min(arr))
+    v_max = float(np.max(arr))
+    return {
+        "n": n,
+        "values": [float(x) for x in arr],
+        "mean": mean,
+        "std": std_sample,
+        "min": v_min,
+        "max": v_max,
+        "range": v_max - v_min,
+    }
+
+
+def count_question_flips(outcomes: Sequence[bool]) -> dict[str, Any]:
+    """Count adjacent pass/fail transitions and overall instability for a sequence of repeat bools."""
+    seq = [bool(x) for x in outcomes]
+    if not seq:
+        raise ValueError("outcomes must not be empty.")
+    adjacent_flips = sum(1 for a, b in zip(seq, seq[1:]) if a != b)
+    passes = sum(1 for x in seq if x)
+    return {
+        "n": len(seq),
+        "outcomes": seq,
+        "passes": passes,
+        "failures": len(seq) - passes,
+        "adjacent_flips": adjacent_flips,
+        "unstable": len(set(seq)) > 1,
+    }

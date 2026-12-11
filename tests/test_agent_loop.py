@@ -209,3 +209,73 @@ def test_agent_loop_with_mocked_calculator_tool(
     assert tool_msgs[0]["content"] == "84"
     assert "Sources:" not in answer
     assert "84" in capsys.readouterr().out
+
+
+def test_agent_loop_default_options_omit_temperature_and_seed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """When RAG_TEMPERATURE and RAG_SEED are unset, Ollama defaults are preserved."""
+    monkeypatch.delenv("RAG_TEMPERATURE", raising=False)
+    monkeypatch.delenv("RAG_SEED", raising=False)
+
+    captured_options: list[dict] = []
+
+    def fake_chat(*, model, messages, tools, **kwargs):
+        captured_options.append(dict(kwargs.get("options", {})))
+        return {
+            "message": {
+                "role": "assistant",
+                "content": "Hello!",
+            }
+        }
+
+    monkeypatch.setattr(agent.ollama, "chat", fake_chat)
+    answer = agent.run_agent("Hi")
+
+    assert answer == "Hello!"
+    assert captured_options == [{"num_predict": agent.MAX_TOKENS}]
+
+
+def test_agent_loop_passes_temperature_and_seed_only_when_set(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """When RAG_TEMPERATURE and/or RAG_SEED are set, pass them in Ollama chat options."""
+    monkeypatch.setenv("RAG_TEMPERATURE", "0")
+    monkeypatch.setenv("RAG_SEED", "42")
+
+    captured_options: list[dict] = []
+
+    def fake_chat(*, model, messages, tools, **kwargs):
+        captured_options.append(dict(kwargs.get("options", {})))
+        return {
+            "message": {
+                "role": "assistant",
+                "content": "Deterministic reply.",
+            }
+        }
+
+    monkeypatch.setattr(agent.ollama, "chat", fake_chat)
+    agent.run_agent("Hi again")
+    assert captured_options[-1] == {
+        "num_predict": agent.MAX_TOKENS,
+        "temperature": 0.0,
+        "seed": 42,
+    }
+
+    # Setting only RAG_TEMPERATURE should omit seed
+    monkeypatch.setenv("RAG_TEMPERATURE", "0.2")
+    monkeypatch.delenv("RAG_SEED", raising=False)
+    agent.run_agent("Only temp")
+    assert captured_options[-1] == {
+        "num_predict": agent.MAX_TOKENS,
+        "temperature": 0.2,
+    }
+
+    # Setting only RAG_SEED should omit temperature
+    monkeypatch.delenv("RAG_TEMPERATURE", raising=False)
+    monkeypatch.setenv("RAG_SEED", "7")
+    agent.run_agent("Only seed")
+    assert captured_options[-1] == {
+        "num_predict": agent.MAX_TOKENS,
+        "seed": 7,
+    }

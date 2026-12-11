@@ -176,3 +176,32 @@ def test_cors_allows_localhost_3000(api_client: TestClient) -> None:
     )
     assert res.status_code == 200
     assert res.headers.get("access-control-allow-origin") == "http://localhost:3000"
+
+
+def test_api_chat_passes_temperature_and_seed_only_when_set(
+    api_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen_options: list[dict] = []
+
+    def fake_chat(**kwargs):
+        seen_options.append(dict(kwargs.get("options", {})))
+        return {"message": {"role": "assistant", "content": "ok"}}
+
+    monkeypatch.setattr(agent.ollama, "chat", fake_chat)
+
+    monkeypatch.delenv("RAG_TEMPERATURE", raising=False)
+    monkeypatch.delenv("RAG_SEED", raising=False)
+    res_default = api_client.post("/chat", json={"question": "Hello"})
+    assert res_default.status_code == 200
+
+    monkeypatch.setenv("RAG_TEMPERATURE", "0")
+    monkeypatch.setenv("RAG_SEED", "42")
+    res_override = api_client.post("/chat", json={"question": "Hello again"})
+    assert res_override.status_code == 200
+
+    assert seen_options[0] == {"num_predict": agent.MAX_TOKENS}
+    assert seen_options[1] == {
+        "num_predict": agent.MAX_TOKENS,
+        "temperature": 0.0,
+        "seed": 42,
+    }

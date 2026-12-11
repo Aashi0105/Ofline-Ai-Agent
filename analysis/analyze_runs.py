@@ -752,6 +752,8 @@ def write_analysis_report(
     lines.extend(
         [
             "",
+            "Latency intervals reflect which questions were sampled within one run; they do not include run-to-run variation. Repeated identical runs differed by about 7 s in median latency (see `docs/variance_study.md`), so single-run latency differences should be treated as inconclusive.",
+            "",
             "---",
             "",
             "## 4. Exact McNemar Paired Tests & Question-Level Transitions",

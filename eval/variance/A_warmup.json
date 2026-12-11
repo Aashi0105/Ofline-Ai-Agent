@@ -1,0 +1,10 @@
+{
+  "condition": "A",
+  "warmup_start": "2026-12-11T10:43:29.858347+05:30",
+  "warmup_end": "2026-12-11T10:43:38.226611+05:30",
+  "options_used": {
+    "num_predict": 256
+  },
+  "keep_alive": "10m",
+  "reply_preview": "OK."
+}

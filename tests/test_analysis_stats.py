@@ -125,3 +125,28 @@ def test_analyze_runs_loads_all_10_runs_and_compares_run6_without_matplotlib() -
     assert ("baseline_current_scoring", "run6") in pairs
     assert ("heldout_after", "heldout_run6") in pairs
     assert "matplotlib" not in sys.modules
+
+
+def test_summarize_repeats_and_count_question_flips() -> None:
+    rep = stats.summarize_repeats([95.0, 90.0, 100.0])
+    assert rep["n"] == 3
+    assert rep["mean"] == pytest.approx(95.0)
+    assert rep["std"] == pytest.approx(5.0)
+    assert rep["min"] == pytest.approx(90.0)
+    assert rep["max"] == pytest.approx(100.0)
+    assert rep["range"] == pytest.approx(10.0)
+
+    f1 = stats.count_question_flips([True, False, True])
+    assert f1["adjacent_flips"] == 2
+    assert f1["passes"] == 2
+    assert f1["unstable"] is True
+
+    f2 = stats.count_question_flips([False, False, True])
+    assert f2["adjacent_flips"] == 1
+    assert f2["passes"] == 1
+    assert f2["unstable"] is True
+
+    f3 = stats.count_question_flips([True, True, True])
+    assert f3["adjacent_flips"] == 0
+    assert f3["unstable"] is False
+    assert "matplotlib" not in sys.modules

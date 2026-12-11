@@ -81,6 +81,8 @@ Seeded bootstrap 95% CIs (`n_boot=10000`, `seed=42`) for `median(after) - median
 | `heldout_after` -> `heldout_run6` | `v2_sources_line` | -2.359 s (17.483 -> 15.124) | [-5.610, +7.145] | +31.51 ms | [+7.31, +75.46] |
 | `heldout_before` -> `heldout_run6` | `v2_sources_line` | -10.697 s (25.821 -> 15.124) | [-13.983, -8.732] | +48.96 ms | [+28.05, +73.00] |
 
+Latency intervals reflect which questions were sampled within one run; they do not include run-to-run variation. Repeated identical runs differed by about 7 s in median latency (see `docs/variance_study.md`), so single-run latency differences should be treated as inconclusive.
+
 ---
 
 ## 4. Exact McNemar Paired Tests & Question-Level Transitions

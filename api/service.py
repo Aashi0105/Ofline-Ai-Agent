@@ -112,7 +112,7 @@ def run_chat(question: str) -> dict[str, Any]:
             messages=messages,
             tools=agent.tools_schema,
             keep_alive=tools.OLLAMA_KEEP_ALIVE,
-            options={"num_predict": tools.MAX_TOKENS},
+            options=tools.get_chat_options(tools.MAX_TOKENS),
         )
         assistant_message = response["message"]
         messages.append(assistant_message)
